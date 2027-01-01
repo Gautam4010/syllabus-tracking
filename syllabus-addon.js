@@ -2182,9 +2182,9 @@ Unit 2: Fourier & Laplace Transforms
                                     ${t.yt.map((v, i) => `
                                       <button class="sf-v-pill ${i === vIdx ? 'active' : ''} ${v.watched ? 'watched' : ''}" onclick="window.__sfSelectVideo('${tKey}', ${i})">V${i + 1}</button>
                                     `).join('')}
-                                    <button class="sf-v-pill" onclick="window.__sfToggleAddYtForm('${tKey}')" title="Add another YouTube video">+ Add</button>
                                   </div>
-                                  <span class="sf-yt-watched-meta">${watchedCount}/${t.yt.length} watched</span>
+                                  <button class="sf-v-pill" onclick="window.__sfToggleAddYtForm('${tKey}')" title="Add another YouTube video">+ Add</button>
+                                  <span class="sf-yt-watched-meta">${watchedCount}/${t.yt.length}</span>
                                 </div>
 
                                 ${embedBase ? `
@@ -2330,13 +2330,19 @@ Unit 2: Fourier & Laplace Transforms
     render();
   };
   window.__sfDeleteInlineYt = (si, ui, ti, vi) => {
-    if (!confirm(`Kya aap video V${vi + 1} ko delete karna chahte hain?`)) return;
+    modalState = { type: 'confirmDeleteYt', si, ui, ti, vi };
+    renderModal();
+  };
+  window.__sfConfirmDeleteYt = () => {
+    if (!modalState || modalState.type !== 'confirmDeleteYt') return;
+    const { si, ui, ti, vi } = modalState;
     const d = loadData();
     const t = normalizeTopic(d[si].units[ui].topics[ti]);
     t.yt.splice(vi, 1);
     const tKey = `${si}-${ui}-${ti}`;
     activeVideoMap[tKey] = Math.max(0, Math.min(activeVideoMap[tKey] || 0, t.yt.length - 1));
     playingYtKey = null;
+    modalState = null;
     saveData(d);
     render();
   };
@@ -2359,6 +2365,30 @@ Unit 2: Fourier & Laplace Transforms
 
     let title = '';
     let bodyHtml = '';
+
+    if (type === 'confirmDeleteYt') {
+      const overlayConfirm = document.createElement('div');
+      overlayConfirm.id = 'sf-modal-overlay';
+      overlayConfirm.className = 'sf-modal-overlay';
+      overlayConfirm.onclick = e => { if (e.target === overlayConfirm) { modalState = null; renderModal(); } };
+      overlayConfirm.innerHTML = `
+        <div class="sf-modal" style="max-width:360px;text-align:center;padding:24px 20px;">
+          <div style="width:48px;height:48px;border-radius:14px;background:rgba(220,38,38,0.14);border:1px solid rgba(220,38,38,0.35);display:grid;place-items:center;font-size:1.4rem;margin:0 auto 14px;">🗑</div>
+          <h3 style="margin:0 0 8px;font-size:1.12rem;">Delete Video V${modalState.vi + 1}?</h3>
+          <p style="margin:0 0 20px;font-size:0.86rem;color:#94a3b8;line-height:1.5;">
+            Ye video link <b style="color:#e2e8f0;">${esc(topic.title)}</b> se remove ho jayega.
+          </p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button class="sf-btn" id="sf-cancel-del-yt" style="padding:10px;">Cancel</button>
+            <button class="sf-btn sf-btn-primary" id="sf-confirm-del-yt" style="padding:10px;">Delete Video</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlayConfirm);
+      document.getElementById('sf-cancel-del-yt').onclick = () => { modalState = null; renderModal(); };
+      document.getElementById('sf-confirm-del-yt').onclick = () => window.__sfConfirmDeleteYt();
+      return;
+    }
 
     if (type === 'yt') {
       title = '📺 YouTube Links';
