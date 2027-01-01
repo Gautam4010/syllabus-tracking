@@ -1,4 +1,4 @@
-const CACHE_NAME = 'syllabusflow-pwa-v1';
+const CACHE_NAME = 'syllabustracker-pwa-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',

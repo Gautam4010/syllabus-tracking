@@ -1,6 +1,6 @@
 {
-  "name": "SyllabusFlow — Smart B.Tech Syllabus Tracker",
-  "short_name": "SyllabusFlow",
+  "name": "Syllabus Tracker — Smart B.Tech Syllabus Tracker",
+  "short_name": "Syllabus Tracker",
   "description": "Upload PDF/Word syllabus, track unit-wise progress, YouTube lectures, doubts, and important questions.",
   "start_url": "./",
   "scope": "./",

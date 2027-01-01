@@ -244,8 +244,8 @@ Unit 2: Fourier & Laplace Transforms
     ov.onclick = e => { if (e.target === ov) ov.remove(); };
     ov.innerHTML = `
       <div class="sf-modal" style="max-width:295px;width:88%;text-align:center;padding:20px 16px;border-radius:18px;">
-        <div style="width:40px;height:40px;border-radius:12px;background:#dc2626;color:#fff;font-weight:800;font-size:1rem;display:grid;place-items:center;margin:0 auto 10px;">SF</div>
-        <h3 style="margin:0 0 5px;font-size:1.05rem;font-weight:800;">Welcome to SyllabusFlow</h3>
+        <div style="width:40px;height:40px;border-radius:12px;background:#dc2626;color:#fff;font-weight:800;font-size:1rem;display:grid;place-items:center;margin:0 auto 10px;">ST</div>
+        <h3 style="margin:0 0 5px;font-size:1.05rem;font-weight:800;">Welcome to Syllabus Tracker</h3>
         <p style="margin:0 0 16px;font-size:0.78rem;color:#94a3b8;line-height:1.45;">
           Google account se login karein. Aapka syllabus browser mein hi private rahega.
         </p>
@@ -319,7 +319,7 @@ Unit 2: Fourier & Laplace Transforms
       : 'Browser ke top-right <b>⋮</b> menu se <b>"Install app"</b> ya <b>"Add to Home screen"</b> select karein.';
     openConfirmDialog({
       icon: '📲',
-      title: 'Install SyllabusFlow App',
+      title: 'Install Syllabus Tracker App',
       message: msg,
       confirmLabel: 'Got it',
       onConfirm: () => {}
@@ -1594,8 +1594,8 @@ Unit 2: Fourier & Laplace Transforms
         <!-- Top BtechHub Navbar -->
         <nav class="bh-nav">
           <div class="bh-logo">
-            <div class="bh-logo-box">SF</div>
-            <span>SyllabusFlow</span>
+            <div class="bh-logo-box">ST</div>
+            <span>Syllabus Tracker</span>
             <span class="bh-logo-sub">&bull; B.Tech 1–8 Sem</span>
           </div>
           <div class="bh-nav-mid">
@@ -1750,7 +1750,7 @@ Unit 2: Fourier & Laplace Transforms
         </div>
 
         <footer class="sf-home-footer">
-          SyllabusFlow &bull; Smart Syllabus &amp; Study Tracker &bull; Saved privately in your browser
+          Syllabus Tracker &bull; Smart Syllabus &amp; Study Tracker &bull; Saved privately in your browser
         </footer>
       </div>
     `;
@@ -2247,8 +2247,8 @@ Unit 2: Fourier & Laplace Transforms
       <div class="bh-wrap">
         <nav class="bh-nav">
           <div class="bh-logo">
-            <div class="bh-logo-box">SF</div>
-            <span>SyllabusFlow</span>
+            <div class="bh-logo-box">ST</div>
+            <span>Syllabus Tracker</span>
             <span class="bh-logo-sub">&bull; B.Tech 1–8 Sem</span>
           </div>
           <div class="bh-nav-mid">
