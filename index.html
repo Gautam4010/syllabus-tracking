@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SyllabusFlow — Smart Syllabus & Study Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">📚</div>
+        <div>
+          <h1>SyllabusFlow</h1>
+          <p>Study &amp; Doubt Tracker</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-view="dashboard">
+          <span>📊</span> Dashboard &amp; Topics
+        </button>
+        <button class="nav-btn" data-view="doubts">
+          <span>❓</span> All Doubts
+          <span class="badge" id="nav-doubts-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="bookmarks">
+          <span>⭐</span> Bookmarked Questions
+          <span class="badge" id="nav-bookmarks-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="import">
+          <span>📝</span> Send / Paste Syllabus
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-header">
+          <span>SUBJECTS</span>
+          <button class="icon-btn" id="add-subject-btn" title="Add Subject">+</button>
+        </div>
+        <div id="subject-list" class="subject-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-secondary btn-sm" id="export-btn">Export JSON</button>
+        <label class="btn-secondary btn-sm" style="cursor:pointer; text-align:center;">
+          Import JSON
+          <input type="file" id="import-file" accept=".json" hidden />
+        </label>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Stats Bar -->
+      <header class="top-bar">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Overall Progress</span>
+            <div class="stat-value-row">
+              <strong id="stat-progress">0%</strong>
+              <span class="stat-sub" id="stat-topics-fraction">0 / 0 topics</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="stat-progress-bar" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">YouTube Lectures</span>
+            <strong id="stat-videos">0</strong>
+            <span class="stat-sub">Saved links</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Open Doubts</span>
+            <strong id="stat-open-doubts">0</strong>
+            <span class="stat-sub">Needs attention</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Bookmarked Qs</span>
+            <strong id="stat-bookmarks">0</strong>
+            <span class="stat-sub">Important questions</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- View: Dashboard & Topics -->
+      <section id="view-dashboard" class="view active">
+        <div class="view-toolbar">
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="search-input" placeholder="Search topics, doubts, or questions..." />
+          </div>
+          <div class="filter-group">
+            <select id="status-filter">
+              <option value="all">All Status</option>
+              <option value="not_started">Not Started</option>
+              <option value="in_progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+            <button class="btn-primary" id="quick-add-topic-btn">+ Add Topic</button>
+          </div>
+        </div>
+
+        <div id="topics-container" class="topics-container">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- View: All Doubts -->
+      <section id="view-doubts" class="view">
+        <div class="view-header">
+          <h2>All Doubts &amp; Questions</h2>
+          <div class="filter-group">
+            <select id="doubt-status-filter">
+              <option value="all">All Doubts</option>
+              <option value="open">Open Only</option>
+              <option value="resolved">Resolved Only</option>
+            </select>
+          </div>
+        </div>
+        <div id="all-doubts-container" class="cards-stack"></div>
+      </section>
+
+      <!-- View: Bookmarked Questions -->
+      <section id="view-bookmarks" class="view">
+        <div class="view-header">
+          <h2>Bookmarked Important Questions</h2>
+        </div>
+        <div id="all-bookmarks-container" class="cards-stack"></div>
+      </section>
+
+      <!-- View: Send / Paste Syllabus -->
+      <section id="view-import" class="view">
+        <div class="import-panel">
+          <div class="import-header">
+            <h2>Send / Paste Your Syllabus</h2>
+            <p>Paste your syllabus below. Our smart parser will automatically detect subjects and topics. You can also load a sample syllabus to try it out.</p>
+          </div>
+
+          <div class="sample-buttons">
+            <button class="btn-secondary btn-sm" data-sample="cse">Load B.Tech CSE Sample</button>
+            <button class="btn-secondary btn-sm" data-sample="upsc">Load Competitive Exam Sample</button>
+            <button class="btn-secondary btn-sm" data-sample="science">Load Class 12 Science Sample</button>
+          </div>
+
+          <textarea id="syllabus-textarea" rows="14" placeholder="Example:
+Subject: Data Structures & Algorithms
+- Arrays and Linked Lists
+- Stacks and Queues
+- Binary Trees and BST
+- Graph Traversal (BFS, DFS)
+
+Subject: Operating Systems
+- Process Management & Scheduling
+- Deadlocks & Banker's Algorithm
+- Memory Management & Paging"></textarea>
+
+          <div class="import-actions">
+            <label class="checkbox-label">
+              <input type="checkbox" id="replace-existing-checkbox" />
+              Replace existing syllabus (uncheck to append)
+            </label>
+            <button class="btn-primary" id="parse-syllabus-btn">Generate Subject-Wise Listing</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal for Adding Subject / Topic -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Add Item</h3>
+        <button class="icon-btn" id="modal-close-btn">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
