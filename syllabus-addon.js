@@ -73,7 +73,8 @@ Unit 2: Fourier & Laplace Transforms
       z-index: 99999;
       background: #0c0f17;
       color: #f8fafc;
-      overflow-y: auto;
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       padding: 20px 16px 48px;
       box-sizing: border-box;
