@@ -291,9 +291,13 @@ Unit 2: Fourier & Laplace Transforms
     return parts;
   }
 
+  function isEndOfSyllabusSection(line) {
+    return /^(text\s*books?|reference\s*books?|references|suggested\s+readings?|recommended\s+books?|bibliography|web\s+resources?|e[\-\s]?books?|online\s+resources?|course\s+outcomes?|program\s+outcomes?|co[\-\s]?po\s+mapping|evaluation\s+scheme|assessment\s+scheme|marking\s+scheme)\s*[:\-]?$/i.test(line);
+  }
+
   function isNoiseLine(line) {
     return (
-      /^(syllabus|contents|course\s+outcomes?|course\s+objectives?|text\s*books?|reference\s*books?|suggested\s+readings?|evaluation\s+scheme|marking\s+scheme|prerequisites?|credits?|hours?|lectures?)\s*[:\-]?$/i.test(line) ||
+      /^(syllabus|contents|course\s+objectives?|prerequisites?|credits?|hours?|lectures?)\s*[:\-]?$/i.test(line) ||
       /^page\s+\d+(\s+of\s+\d+)?$/i.test(line) ||
       /^[\-_=*•\s:.,;]+$/.test(line)
     );
@@ -392,13 +396,23 @@ Unit 2: Fourier & Laplace Transforms
     });
 
     let topicBuffer = [];
+    let skippingTrailingSection = false;
 
     for (let i = 0; i < rawLines.length; i++) {
       const line = rawLines[i];
 
+      // Stop adding topics when hitting Text Books / Reference Books / Course Outcomes etc.
+      if (isEndOfSyllabusSection(line)) {
+        flushBuffer(currentUnit, topicBuffer);
+        skippingTrailingSection = true;
+        pendingUnitTitle = false;
+        continue;
+      }
+
       // Check standalone course code like "MA-301"
       const soloCode = line.match(/^([A-Z]{2,5}[-\s]?\d{3}[A-Z]?)$/);
       if (soloCode) {
+        skippingTrailingSection = false;
         pendingCode = soloCode[1].replace(/\s+/, '-');
         continue;
       }
@@ -409,6 +423,7 @@ Unit 2: Fourier & Laplace Transforms
       const isCapsSub = isAllCapsHeading(line) && (!currentSub || !currentUnit || pendingCode);
 
       if (isExplicitSub || (codeMatch && line.length < 95) || isCapsSub) {
+        skippingTrailingSection = false;
         flushBuffer(currentUnit, topicBuffer);
         let code = pendingCode || `SUB-${subjects.length + 1}`;
         let name = line;
@@ -425,6 +440,9 @@ Unit 2: Fourier & Laplace Transforms
         currentUnit = null;
         continue;
       }
+
+      // Skip all book references / trailing lines until a new subject starts
+      if (skippingTrailingSection) continue;
 
       // Check Unit / Module header
       const unitInfo = parseUnitHeader(line);
@@ -580,14 +598,100 @@ Unit 2: Fourier & Laplace Transforms
     document.getElementById('sf-generate-btn').onclick = () => {
       const text = document.getElementById('sf-textarea').value.trim();
       if (!text) return;
-      const existing = loadData();
       const parsed = parseSyllabus(text);
-      if (!parsed.length) return;
-      saveData([...existing, ...parsed]);
+      if (!parsed.length) {
+        alert('Koi unit ya topic detect nahi hua. Text check karke dubara try karein.');
+        return;
+      }
+      renderUnitWisePreview(parsed, showBack);
+    };
+  }
+
+  function renderUnitWisePreview(parsedSubjects, showBack) {
+    rootApp.innerHTML = `
+      <div class="sf-upload-card" style="max-width:680px;margin-top:20px;">
+        <div class="sf-header" style="margin-bottom:8px;">
+          <h2>🧩 Unit-Wise Preview &amp; Edit</h2>
+          <button class="sf-btn" id="sf-preview-back-btn">← Raw Text</button>
+        </div>
+        <p style="color:#94a3b8;font-size:0.86rem;margin:0 0 16px;">
+          Text Books / Reference Books automatically hata diye gaye hain. Niche har <b>Unit</b> alag card mein hai — save karne se pehle Title ya Topics (1 topic per line) edit kar sakte hain.
+        </p>
+        <div id="sf-preview-list">
+          ${parsedSubjects.map((sub, si) => `
+            <div style="background:#0c0f17;border:1px solid #283044;border-radius:14px;padding:16px;margin-bottom:16px;">
+              <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">
+                <input class="sf-input" style="max-width:120px;font-weight:700;" value="${esc(sub.code)}" onchange="window.__sfPrevSubField(${si}, 'code', this.value)" placeholder="Code" />
+                <input class="sf-input" style="flex:1;font-weight:600;" value="${esc(sub.name)}" onchange="window.__sfPrevSubField(${si}, 'name', this.value)" placeholder="Subject Name" />
+                <button class="sf-btn sf-btn-danger" style="padding:8px 10px;" onclick="window.__sfPrevDelSub(${si})" title="Delete Subject">✕</button>
+              </div>
+              ${sub.units.map((u, ui) => `
+                <div style="background:#141923;border:1px solid #232938;border-radius:12px;padding:12px;margin-bottom:10px;">
+                  <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+                    <span style="background:#e11d48;color:#fff;font-size:0.75rem;font-weight:700;padding:4px 9px;border-radius:6px;flex-shrink:0;">Unit ${ui + 1}</span>
+                    <input class="sf-input" style="flex:1;padding:7px 10px;" value="${esc(u.title)}" onchange="window.__sfPrevUnitTitle(${si}, ${ui}, this.value)" placeholder="Unit title..." />
+                    <button class="sf-btn sf-btn-danger" style="padding:5px 8px;font-size:0.74rem;" onclick="window.__sfPrevDelUnit(${si}, ${ui})" title="Delete Unit">✕</button>
+                  </div>
+                  <textarea class="sf-textarea" rows="${Math.max(3, Math.min(8, u.topics.length))}" style="margin:0;font-size:0.82rem;" onchange="window.__sfPrevUnitTopics(${si}, ${ui}, this.value)" placeholder="Har topic alag line par likhein...">${esc(u.topics.map(t => t.title).join('\n'))}</textarea>
+                </div>
+              `).join('')}
+              <button class="sf-btn" style="width:100%;font-size:0.82rem;" onclick="window.__sfPrevAddUnit(${si})">+ Add Unit</button>
+            </div>
+          `).join('')}
+        </div>
+        <button id="sf-preview-save-btn" class="sf-btn sf-btn-success" style="width:100%;padding:13px;font-size:0.96rem;">
+          ✅ Save &amp; Open Syllabus Cards →
+        </button>
+      </div>
+    `;
+
+    window.__sfPrevData = parsedSubjects;
+    window.__sfPrevShowBack = showBack;
+
+    document.getElementById('sf-preview-back-btn').onclick = () => renderUploadScreen(showBack);
+    document.getElementById('sf-preview-save-btn').onclick = () => {
+      const cleaned = window.__sfPrevData
+        .map(s => ({
+          ...s,
+          units: s.units.filter(u => u.topics.length > 0)
+        }))
+        .filter(s => s.units.length > 0);
+      if (!cleaned.length) return;
+      saveData([...loadData(), ...cleaned]);
       activeSubjectIndex = null;
       render();
     };
   }
+
+  window.__sfPrevSubField = (si, field, val) => {
+    window.__sfPrevData[si][field] = val.trim();
+  };
+  window.__sfPrevDelSub = si => {
+    window.__sfPrevData.splice(si, 1);
+    renderUnitWisePreview(window.__sfPrevData, window.__sfPrevShowBack);
+  };
+  window.__sfPrevUnitTitle = (si, ui, val) => {
+    window.__sfPrevData[si].units[ui].title = val.trim() || `Unit ${ui + 1}`;
+  };
+  window.__sfPrevDelUnit = (si, ui) => {
+    window.__sfPrevData[si].units.splice(ui, 1);
+    renderUnitWisePreview(window.__sfPrevData, window.__sfPrevShowBack);
+  };
+  window.__sfPrevAddUnit = si => {
+    const sub = window.__sfPrevData[si];
+    sub.units.push({
+      title: `Unit ${sub.units.length + 1}`,
+      topics: [{ title: 'New Topic', done: false, yt: [], bookmarked: false, doubts: [], questions: [] }],
+      open: true
+    });
+    renderUnitWisePreview(window.__sfPrevData, window.__sfPrevShowBack);
+  };
+  window.__sfPrevUnitTopics = (si, ui, val) => {
+    const lines = val.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    window.__sfPrevData[si].units[ui].topics = lines.map(title => ({
+      title, done: false, yt: [], bookmarked: false, doubts: [], questions: []
+    }));
+  };
 
   function renderSubjectsGrid(data) {
     rootApp.innerHTML = `
