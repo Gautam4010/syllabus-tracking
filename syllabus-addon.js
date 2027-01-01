@@ -472,6 +472,91 @@ Unit 2: Fourier & Laplace Transforms
       padding: 14px 16px; margin-bottom: 10px;
     }
     .sf-global-meta { font-size: 0.75rem; color: #94a3b8; margin-bottom: 5px; }
+
+    /* ===== SUBJECT DETAIL SCREEN (EXACT SCREENSHOT STYLE) ===== */
+    .sf-det-container { max-width: 920px; margin: 0 auto; }
+    .sf-det-topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .sf-det-crumb {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 0.9rem; color: #94a3b8;
+    }
+    .sf-det-select {
+      background: #0c0f17; color: #f8fafc;
+      border: 1px solid #283044; border-radius: 10px;
+      padding: 7px 12px; font-size: 0.88rem; font-weight: 600;
+      font-family: inherit; cursor: pointer; outline: none;
+    }
+    .sf-det-select:focus { border-color: #e11d48; }
+    .sf-det-reset {
+      background: transparent; border: none; color: #94a3b8;
+      font-size: 0.84rem; font-weight: 500; cursor: pointer;
+      padding: 6px 8px; border-radius: 8px; font-family: inherit;
+    }
+    .sf-det-reset:hover { color: #fca5a5; background: rgba(239,68,68,0.1); }
+    .sf-det-panel {
+      background: #0d111a; border: 1px solid #1f2637;
+      border-radius: 20px; padding: 18px;
+    }
+    .sf-unit-tabs {
+      display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+      gap: 8px; margin-bottom: 18px;
+    }
+    .sf-unit-tab {
+      background: #1a202e; border: 1px solid #283044; color: #e2e8f0;
+      padding: 9px 10px; border-radius: 10px; font-weight: 700;
+      font-size: 0.92rem; cursor: pointer; text-align: center;
+      transform: skewX(-12deg); transition: 0.15s ease;
+    }
+    .sf-unit-tab > span { display: inline-block; transform: skewX(12deg); }
+    .sf-unit-tab:hover { background: #232b3e; border-color: #3d4863; }
+    .sf-unit-tab.active-done { background: #0f2c24; border-color: #10b981; color: #6ee7b7; }
+    .sf-continue-banner {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      background: linear-gradient(135deg, #c81e1e, #dc2626);
+      color: #fff; border: none; border-radius: 14px; width: 100%;
+      padding: 16px 20px; margin-bottom: 16px; cursor: pointer; text-align: left;
+      box-shadow: 0 10px 28px rgba(220,38,38,0.28); transition: transform 0.15s ease;
+    }
+    .sf-continue-banner:hover { transform: translateY(-1px); }
+    .sf-continue-banner.all-done {
+      background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 10px 28px rgba(16,185,129,0.25);
+    }
+    .sf-continue-sub { font-size: 0.8rem; opacity: 0.9; margin-bottom: 4px; font-weight: 500; }
+    .sf-continue-title { font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
+    .sf-det-search {
+      display: flex; align-items: center; gap: 10px;
+      background: #0b0f18; border: 1px solid #262e40; border-radius: 12px;
+      padding: 10px 14px; margin-bottom: 14px;
+    }
+    .sf-det-search input {
+      background: transparent; border: none; color: #f8fafc;
+      width: 100%; font-size: 0.92rem; font-family: inherit; outline: none;
+    }
+    .sf-det-filter-row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .sf-filter-bar {
+      display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap;
+      background: #131824; border: 1px solid #232a3c;
+      padding: 5px; border-radius: 12px;
+    }
+    .sf-filter-pill {
+      background: transparent; border: none; color: #94a3b8;
+      padding: 7px 14px; border-radius: 8px; font-size: 0.84rem;
+      font-weight: 600; cursor: pointer; font-family: inherit; transition: 0.15s ease;
+    }
+    .sf-filter-pill:hover { color: #f8fafc; background: rgba(255,255,255,0.05); }
+    .sf-filter-pill.active { background: #dc2626; color: #fff; }
+    .sf-openall-btn {
+      background: transparent; border: none; color: #f87171;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .sf-openall-btn:hover { text-decoration: underline; }
   `;
   document.head.appendChild(style);
 
@@ -489,6 +574,8 @@ Unit 2: Fourier & Laplace Transforms
   let menuOpen = false;
   let searchOpen = false;
   let searchQuery = '';
+  let detailFilter = 'all'; // 'all' | 'remaining' | 'completed' | 'doubts' | 'imp'
+  let detailSearch = '';
   let modalState = null; // { type: 'yt'|'doubt'|'bm', si, ui, ti }
 
   function semOptionsHtml(selected) {
@@ -1702,74 +1789,219 @@ Unit 2: Fourier & Laplace Transforms
   };
 
   function renderSubjectDetail(sub, subIdx) {
-    const allTopics = sub.units.flatMap(u => u.topics);
-    const totalDone = allTopics.filter(t => t.done).length;
-    const totalPct = allTopics.length ? Math.round((totalDone / allTopics.length) * 100) : 0;
+    const allData = loadData();
+    const curSem = Number(sub.semester) || 1;
+    const sameSemSubjects = allData
+      .map((s, i) => ({ s, i, sem: Number(s.semester) || 1 }))
+      .filter(x => x.sem === curSem);
+    const dropdownSubjects = sameSemSubjects.length ? sameSemSubjects : allData.map((s, i) => ({ s, i }));
+
+    // Find first uncompleted topic for Continue banner
+    let nextTopic = null;
+    for (let uIdx = 0; uIdx < sub.units.length; uIdx++) {
+      const u = sub.units[uIdx];
+      const tIdx = u.topics.findIndex(t => !t.done);
+      if (tIdx !== -1) {
+        nextTopic = { uIdx, tIdx, title: u.topics[tIdx].title };
+        break;
+      }
+    }
+
+    const q = detailSearch.trim().toLowerCase();
+    const anyOpen = sub.units.some(u => u.open !== false);
 
     rootApp.innerHTML = `
-      <div class="sf-container">
-        <div class="sf-header" style="margin-bottom:14px;">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            <button class="sf-btn" onclick="window.__sfBackToGrid()">← Back</button>
-            <div style="min-width:0;">
-              <div style="font-size:0.74rem;color:#94a3b8;font-weight:700;">${esc(sub.code)} &bull; ${totalPct}% done</div>
-              <h2 style="font-size:1.08rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(sub.name)}</h2>
-            </div>
+      <div class="sf-det-container">
+        <!-- Top Breadcrumb Bar: Sem X / Subject Dropdown  |  Reset Subject Progress -->
+        <div class="sf-det-topbar">
+          <div class="sf-det-crumb">
+            <button class="sf-btn" style="padding:6px 10px;" onclick="window.__sfBackToGrid()" title="Back to Journey">←</button>
+            <select class="sf-det-select" onchange="window.__sfDetSwitchSem(Number(this.value))" title="Switch Semester">
+              ${semOptionsHtml(curSem)}
+            </select>
+            <span>/</span>
+            <select class="sf-det-select" style="max-width:300px;" onchange="window.__sfOpenSubject(Number(this.value))" title="Switch Subject">
+              ${dropdownSubjects.map(x => `<option value="${x.i}" ${x.i === subIdx ? 'selected' : ''}>${esc(x.s.name)}</option>`).join('')}
+            </select>
           </div>
+          <button class="sf-det-reset" onclick="window.__sfResetSubjectProgress(${subIdx})">Reset Subject Progress</button>
         </div>
-        ${sub.units.map((u, uIdx) => {
-          const done = u.topics.filter(t => t.done).length;
-          const total = u.topics.length;
-          const pct = total ? Math.round((done / total) * 100) : 0;
-          const isOpen = u.open !== false;
-          return `
-            <div class="sf-unit-card">
-              <div class="sf-unit-head" onclick="window.__sfToggleUnit(${subIdx}, ${uIdx})">
-                <div class="sf-unit-num">${uIdx + 1}</div>
-                <div class="sf-unit-info">
-                  <div class="sf-unit-label">Unit ${uIdx + 1}</div>
-                  <div class="sf-unit-title">${esc(u.title)}</div>
-                  <div class="sf-track" style="height:5px;margin:8px 0 0;">
-                    <div class="sf-fill" style="width:${pct}%;"></div>
+
+        <div class="sf-det-panel">
+          <!-- Unit Quick-Jump Slanted Tabs -->
+          ${sub.units.length ? `
+            <div class="sf-unit-tabs">
+              ${sub.units.map((u, uIdx) => {
+                const uDone = u.topics.length && u.topics.every(t => t.done);
+                return `<button class="sf-unit-tab ${uDone ? 'active-done' : ''}" onclick="window.__sfJumpToUnit(${subIdx}, ${uIdx})"><span>${uIdx + 1}</span></button>`;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          <!-- Red Continue-From Banner -->
+          ${nextTopic
+            ? `<button class="sf-continue-banner" onclick="window.__sfJumpToUnit(${subIdx}, ${nextTopic.uIdx})">
+                 <div>
+                   <div class="sf-continue-sub">Continue from &bull; ${esc(sub.code)} &bull; Unit ${nextTopic.uIdx + 1}</div>
+                   <div class="sf-continue-title">${esc(nextTopic.title)}</div>
+                 </div>
+                 <span style="font-size:1.35rem;flex-shrink:0;">→</span>
+               </button>`
+            : `<div class="sf-continue-banner all-done" style="cursor:default;">
+                 <div>
+                   <div class="sf-continue-sub">${esc(sub.code)} &bull; 100% Complete</div>
+                   <div class="sf-continue-title">🎉 All topics completed in ${esc(sub.name)}!</div>
+                 </div>
+               </div>`
+          }
+
+          <!-- Search a topic -->
+          <div class="sf-det-search">
+            <span style="color:#64748b;">🔍</span>
+            <input type="text" id="sf-det-search-input" placeholder="Search a topic" value="${esc(detailSearch)}" />
+          </div>
+
+          <!-- Filter Pills + Open all -->
+          <div class="sf-det-filter-row">
+            <div class="sf-filter-bar">
+              ${[
+                ['all', 'All'],
+                ['remaining', 'Remaining'],
+                ['completed', 'Completed'],
+                ['doubts', '? Doubts'],
+                ['imp', '★ IMP']
+              ].map(([key, label]) => `
+                <button class="sf-filter-pill ${detailFilter === key ? 'active' : ''}" onclick="window.__sfSetDetFilter('${key}')">${label}</button>
+              `).join('')}
+            </div>
+            <button class="sf-openall-btn" onclick="window.__sfToggleAllUnits(${subIdx}, ${!anyOpen})">${anyOpen ? 'Close all' : 'Open all'}</button>
+          </div>
+
+          <!-- Unit Cards -->
+          ${sub.units.map((u, uIdx) => {
+            const done = u.topics.filter(t => t.done).length;
+            const total = u.topics.length;
+            const pct = total ? Math.round((done / total) * 100) : 0;
+            const isOpen = u.open !== false;
+
+            const filteredTopics = u.topics
+              .map((rawT, tIdx) => ({ t: normalizeTopic(rawT), tIdx }))
+              .filter(({ t }) => {
+                if (detailFilter === 'remaining' && t.done) return false;
+                if (detailFilter === 'completed' && !t.done) return false;
+                if (detailFilter === 'doubts' && t.doubts.filter(d => !d.resolved).length === 0 && t.doubts.length === 0) return false;
+                if (detailFilter === 'imp' && !t.bookmarked && t.questions.length === 0) return false;
+                if (q && !t.title.toLowerCase().includes(q)) return false;
+                return true;
+              });
+
+            if (filteredTopics.length === 0 && (q || detailFilter !== 'all')) return '';
+
+            return `
+              <div class="sf-unit-card" id="sf-unit-anchor-${uIdx}">
+                <div class="sf-unit-head" onclick="window.__sfToggleUnit(${subIdx}, ${uIdx})">
+                  <div class="sf-unit-num">${uIdx + 1}</div>
+                  <div class="sf-unit-info">
+                    <div class="sf-unit-label">Unit ${uIdx + 1}</div>
+                    <div class="sf-unit-title">${esc(u.title)}</div>
+                    <div class="sf-track" style="height:5px;margin:8px 0 0;">
+                      <div class="sf-fill" style="width:${pct}%;"></div>
+                    </div>
                   </div>
+                  <span class="sf-unit-count">${done}/${total}</span>
+                  <span style="color:#94a3b8;font-size:0.85rem;">${isOpen ? '▲' : '▼'}</span>
                 </div>
-                <span class="sf-unit-count">${done}/${total}</span>
-                <span style="color:#94a3b8;font-size:0.85rem;">${isOpen ? '▲' : '▼'}</span>
-              </div>
-              ${isOpen ? `
-                <div>
-                  ${u.topics.map((rawT, tIdx) => {
-                    const t = normalizeTopic(rawT);
-                    const hasStar = t.bookmarked || t.questions.length > 0;
-                    const openDoubts = t.doubts.filter(d => !d.resolved).length;
-                    return `
-                      <div class="sf-topic-row">
-                        <input type="checkbox" class="sf-checkbox" ${t.done ? 'checked' : ''} onchange="window.__sfToggleTopic(${subIdx}, ${uIdx}, ${tIdx}, this.checked)" />
-                        <div class="sf-topic-body">
-                          <div class="sf-topic-title ${t.done ? 'done' : ''}">${esc(t.title)}</div>
-                          <div class="sf-pills">
-                            <button class="sf-pill-yt" onclick="window.__sfOpenModal('yt', ${subIdx}, ${uIdx}, ${tIdx})">
-                              YT (${t.yt.length})
-                            </button>
-                            <button class="sf-pill-icon ${hasStar ? 'active-star' : ''}" onclick="window.__sfOpenModal('bm', ${subIdx}, ${uIdx}, ${tIdx})" title="Important Questions & Bookmark">
-                              ${hasStar ? '★' : '☆'}${t.questions.length ? ` (${t.questions.length})` : ''}
-                            </button>
-                            <button class="sf-pill-icon ${openDoubts ? 'active-doubt' : ''}" onclick="window.__sfOpenModal('doubt', ${subIdx}, ${uIdx}, ${tIdx})" title="Doubts">
-                              ?${t.doubts.length ? ` (${t.doubts.length})` : ''}
-                            </button>
+                ${isOpen ? `
+                  <div>
+                    ${filteredTopics.map(({ t, tIdx }) => {
+                      const hasStar = t.bookmarked || t.questions.length > 0;
+                      const openDoubts = t.doubts.filter(d => !d.resolved).length;
+                      return `
+                        <div class="sf-topic-row">
+                          <input type="checkbox" class="sf-checkbox" ${t.done ? 'checked' : ''} onchange="window.__sfToggleTopic(${subIdx}, ${uIdx}, ${tIdx}, this.checked)" />
+                          <div class="sf-topic-body">
+                            <div class="sf-topic-title ${t.done ? 'done' : ''}">${esc(t.title)}</div>
+                            <div class="sf-pills">
+                              <button class="sf-pill-yt" onclick="window.__sfOpenModal('yt', ${subIdx}, ${uIdx}, ${tIdx})">
+                                YT (${t.yt.length})
+                              </button>
+                              <button class="sf-pill-icon ${hasStar ? 'active-star' : ''}" onclick="window.__sfOpenModal('bm', ${subIdx}, ${uIdx}, ${tIdx})" title="Important Questions & Bookmark">
+                                ${hasStar ? '★' : '☆'}${t.questions.length ? ` (${t.questions.length})` : ''}
+                              </button>
+                              <button class="sf-pill-icon ${openDoubts ? 'active-doubt' : ''}" onclick="window.__sfOpenModal('doubt', ${subIdx}, ${uIdx}, ${tIdx})" title="Doubts">
+                                ?${t.doubts.length ? ` (${t.doubts.length})` : ''}
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              ` : ''}
-            </div>
-          `;
-        }).join('')}
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
       </div>
     `;
+
+    const detSearch = document.getElementById('sf-det-search-input');
+    if (detSearch) {
+      detSearch.oninput = e => {
+        detailSearch = e.target.value;
+        const pos = detSearch.selectionStart;
+        render();
+        const next = document.getElementById('sf-det-search-input');
+        if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+      };
+    }
   }
+
+  window.__sfSetDetFilter = f => { detailFilter = f; render(); };
+  window.__sfToggleAllUnits = (si, openState) => {
+    const d = loadData();
+    if (d[si]) {
+      d[si].units.forEach(u => { u.open = openState; });
+      saveData(d);
+      render();
+    }
+  };
+  window.__sfJumpToUnit = (si, ui) => {
+    const d = loadData();
+    if (d[si] && d[si].units[ui]) {
+      d[si].units[ui].open = true;
+      saveData(d);
+      render();
+      setTimeout(() => {
+        const el = document.getElementById(`sf-unit-anchor-${ui}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 30);
+    }
+  };
+  window.__sfDetSwitchSem = sem => {
+    const d = loadData();
+    const firstIdx = d.findIndex(s => (Number(s.semester) || 1) === sem);
+    selectedSemester = sem;
+    if (firstIdx !== -1) {
+      activeSubjectIndex = firstIdx;
+      currentView = 'subjects';
+    } else {
+      activeSubjectIndex = null;
+      currentView = 'subjects';
+    }
+    detailSearch = '';
+    detailFilter = 'all';
+    render();
+  };
+  window.__sfResetSubjectProgress = si => {
+    if (!confirm('Is subject ke saare checkboxes reset karne hain? (YouTube, Doubts & Bookmarks safe rahenge)')) return;
+    const d = loadData();
+    if (d[si]) {
+      d[si].units.forEach(u => u.topics.forEach(t => { t.done = false; }));
+      saveData(d);
+      render();
+    }
+  };
 
   function renderModal() {
     const existing = document.getElementById('sf-modal-overlay');
