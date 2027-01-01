@@ -736,6 +736,13 @@ Unit 2: Fourier & Laplace Transforms
     }
     .sf-yt-player-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .sf-yt-player-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .sf-yt-duration {
+      position: absolute; bottom: 8px; right: 8px;
+      background: rgba(0,0,0,0.85); color: #fff;
+      padding: 2px 7px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+      pointer-events: none;
+    }
     .sf-yt-action-bar {
       display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
       width: 100%; max-width: 400px; margin-top: 10px;
@@ -764,6 +771,13 @@ Unit 2: Fourier & Laplace Transforms
       box-shadow: 0 8px 24px rgba(0,0,0,0.55); cursor: pointer;
     }
     .sf-yt-player-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .sf-yt-duration {
+      position: absolute; bottom: 8px; right: 8px;
+      background: rgba(0,0,0,0.85); color: #fff;
+      padding: 2px 7px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+      pointer-events: none;
+    }
     .sf-yt-add-row {
       display: flex; gap: 8px; margin-top: 10px; max-width: 480px; flex-wrap: wrap;
     }
@@ -2195,7 +2209,8 @@ Unit 2: Fourier & Laplace Transforms
                                           ? `<img src="https://i.ytimg.com/vi/${esc(vidId)}/hqdefault.jpg" alt="YouTube thumbnail" loading="lazy" />`
                                           : `<div style="width:100%;height:100%;display:grid;place-items:center;color:#94a3b8;font-size:0.85rem;">YouTube Playlist</div>`
                                         }
-                                         <button class="sf-yt-play-btn" type="button" aria-label="Play video">▶</button>`
+                                         <button class="sf-yt-play-btn" type="button" aria-label="Play video">▶</button>
+                                         ${activeVid.duration ? `<span class="sf-yt-duration">${esc(activeVid.duration)}</span>` : ''}`
                                     }
                                   </div>
                                 ` : ''}
@@ -2204,6 +2219,9 @@ Unit 2: Fourier & Laplace Transforms
                                   <button class="sf-yt-mark-btn ${activeVid.watched ? 'done' : ''}" onclick="window.__sfToggleVideoWatched(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})">
                                     ${activeVid.watched ? '✓ Watched' : 'Mark Watched'}
                                   </button>
+                                  <button class="sf-btn" style="padding:6px 9px;font-size:0.74rem;flex-shrink:0;" onclick="window.__sfSetVideoDuration(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})" title="Set video timing">
+                                    ⏱ ${activeVid.duration ? esc(activeVid.duration) : 'Time'}
+                                  </button>
                                   <a class="sf-yt-open-link" href="${esc(activeVid.url)}" target="_blank" rel="noopener">YouTube ↗</a>
                                   <button class="sf-btn sf-btn-danger" style="padding:6px 10px;font-size:0.76rem;flex-shrink:0;" onclick="window.__sfDeleteInlineYt(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})" title="Remove video">✕</button>
                                 </div>
@@ -2211,7 +2229,8 @@ Unit 2: Fourier & Laplace Transforms
 
                               ${showAddInput ? `
                                 <form class="sf-yt-add-row" onsubmit="window.__sfAddInlineYt(event, ${subIdx}, ${uIdx}, ${tIdx}, '${tKey}')">
-                                  <input type="url" class="sf-input" style="flex:1;min-width:0;padding:7px 10px;font-size:0.8rem;" placeholder="Paste YouTube link..." required />
+                                  <input type="url" class="sf-input" name="yturl" style="flex:1;min-width:0;padding:7px 10px;font-size:0.8rem;" placeholder="Paste YouTube link..." required />
+                                  <input type="text" class="sf-input" name="ytdur" style="width:74px;padding:7px 8px;font-size:0.78rem;flex-shrink:0;" placeholder="52:09" />
                                   <button type="submit" class="sf-btn sf-btn-primary" style="padding:7px 12px;font-size:0.78rem;white-space:nowrap;flex-shrink:0;">+ Add</button>
                                 </form>
                               ` : ''}
@@ -2317,17 +2336,23 @@ Unit 2: Fourier & Laplace Transforms
   };
   window.__sfAddInlineYt = (e, si, ui, ti, tKey) => {
     e.preventDefault();
-    const input = e.target.querySelector('input');
-    const url = input ? input.value.trim() : '';
+    const urlInput = e.target.querySelector('[name="yturl"]') || e.target.querySelector('input');
+    const durInput = e.target.querySelector('[name="ytdur"]');
+    const url = urlInput ? urlInput.value.trim() : '';
+    const duration = durInput ? durInput.value.trim() : '';
     if (!url) return;
     const d = loadData();
     const t = normalizeTopic(d[si].units[ui].topics[ti]);
-    t.yt.push({ url, label: '', watched: false });
+    t.yt.push({ url, label: '', duration, watched: false });
     activeVideoMap[tKey] = t.yt.length - 1;
     addYtFormKey = null;
     playingYtKey = null;
     saveData(d);
     render();
+  };
+  window.__sfSetVideoDuration = (si, ui, ti, vi) => {
+    modalState = { type: 'setDuration', si, ui, ti, vi };
+    renderModal();
   };
   window.__sfDeleteInlineYt = (si, ui, ti, vi) => {
     modalState = { type: 'confirmDeleteYt', si, ui, ti, vi };
@@ -2365,6 +2390,46 @@ Unit 2: Fourier & Laplace Transforms
 
     let title = '';
     let bodyHtml = '';
+
+    if (type === 'setDuration') {
+      const vid = topic.yt[modalState.vi] || {};
+      const ovDur = document.createElement('div');
+      ovDur.id = 'sf-modal-overlay';
+      ovDur.className = 'sf-modal-overlay';
+      ovDur.onclick = e => { if (e.target === ovDur) { modalState = null; renderModal(); } };
+      ovDur.innerHTML = `
+        <div class="sf-modal" style="max-width:340px;padding:22px 20px;">
+          <div class="sf-modal-head">
+            <h3 style="display:flex;align-items:center;gap:8px;">⏱ Video V${modalState.vi + 1} Timing</h3>
+            <button class="sf-btn" id="sf-dur-close" style="padding:4px 10px;">✕</button>
+          </div>
+          <p style="margin:0 0 12px;font-size:0.82rem;color:#94a3b8;">Thumbnail ke corner mein dikhane ke liye timing likhein (e.g. <code>52:09</code> ya <code>1:12:40</code>).</p>
+          <form id="sf-dur-form" style="display:flex;flex-direction:column;gap:12px;">
+            <input type="text" class="sf-input" id="sf-dur-input" placeholder="52:09" value="${esc(vid.duration || '')}" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" class="sf-btn" id="sf-dur-cancel">Cancel</button>
+              <button type="submit" class="sf-btn sf-btn-primary">Save Time</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(ovDur);
+      document.getElementById('sf-dur-close').onclick = () => { modalState = null; renderModal(); };
+      document.getElementById('sf-dur-cancel').onclick = () => { modalState = null; renderModal(); };
+      document.getElementById('sf-dur-form').onsubmit = e => {
+        e.preventDefault();
+        const val = document.getElementById('sf-dur-input').value.trim();
+        const d = loadData();
+        const t = normalizeTopic(d[si].units[ui].topics[ti]);
+        if (t.yt[modalState.vi]) {
+          t.yt[modalState.vi].duration = val;
+          saveData(d);
+        }
+        modalState = null;
+        render();
+      };
+      return;
+    }
 
     if (type === 'confirmDeleteYt') {
       const overlayConfirm = document.createElement('div');
@@ -2415,46 +2480,65 @@ Unit 2: Fourier & Laplace Transforms
         }).join('') : '<div style="font-size:0.84rem;color:#64748b;text-align:center;padding:12px;">Abhi koi YouTube link add nahi hai.</div>'}
       `;
     } else if (type === 'doubt') {
-      title = '❓ Doubts';
+      const openCnt = topic.doubts.filter(d => !d.resolved).length;
+      title = `<span style="display:inline-flex;align-items:center;gap:10px;"><span style="width:32px;height:32px;border-radius:10px;background:rgba(220,38,38,0.16);border:1px solid rgba(220,38,38,0.35);display:grid;place-items:center;color:#f87171;font-weight:800;">?</span><span>Doubts</span><span class="sf-menu-badge">${openCnt} open</span></span>`;
       bodyHtml = `
-        <p style="font-size:0.82rem;color:#94a3b8;margin:0 0 12px;">${esc(topic.title)}</p>
-        <form id="sf-doubt-form" style="display:flex;gap:8px;margin-bottom:14px;">
+        <div style="background:#0b0f17;border:1px solid #222a3a;border-radius:10px;padding:9px 12px;font-size:0.82rem;color:#cbd5e1;margin-bottom:14px;line-height:1.4;">
+          ${esc(topic.title)}
+        </div>
+        <form id="sf-doubt-form" style="display:flex;gap:8px;margin-bottom:16px;">
           <input type="text" class="sf-input" id="sf-doubt-text" placeholder="Apna doubt likhein..." required />
-          <button type="submit" class="sf-btn sf-btn-primary" style="flex-shrink:0;">Add</button>
+          <button type="submit" class="sf-btn sf-btn-primary" style="flex-shrink:0;padding:0 16px;">+ Add</button>
         </form>
         ${topic.doubts.length ? topic.doubts.map((d, i) => `
-          <div class="sf-list-item">
-            <div class="sf-list-row">
-              <span style="${d.resolved ? 'text-decoration:line-through;color:#64748b;' : ''}">${esc(d.text)}</span>
+          <div style="background:#0b0f17;border:1px solid ${d.resolved ? '#1d3a30' : '#2c354b'};border-radius:12px;padding:12px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <div style="font-size:0.88rem;line-height:1.45;${d.resolved ? 'text-decoration:line-through;color:#64748b;' : 'color:#f1f5f9;'}">${esc(d.text)}</div>
               <div style="display:flex;gap:6px;flex-shrink:0;">
-                <button class="sf-btn" style="padding:3px 8px;font-size:0.72rem;color:${d.resolved ? '#6ee7b7' : '#fca5a5'};" onclick="window.__sfToggleDoubt(${i})">
-                  ${d.resolved ? 'Resolved' : 'Open'}
+                <button class="sf-btn" style="padding:4px 9px;font-size:0.72rem;border-color:${d.resolved ? '#10b981' : 'rgba(248,113,113,0.4)'};color:${d.resolved ? '#6ee7b7' : '#fca5a5'};background:${d.resolved ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.1)'};" onclick="window.__sfToggleDoubt(${i})">
+                  ${d.resolved ? '✓ Resolved' : 'Open'}
                 </button>
-                <button class="sf-btn sf-btn-danger" style="padding:3px 8px;font-size:0.72rem;" onclick="window.__sfRemoveDoubt(${i})">✕</button>
+                <button class="sf-btn sf-btn-danger" style="padding:4px 8px;font-size:0.72rem;" onclick="window.__sfRemoveDoubt(${i})" title="Delete doubt">✕</button>
               </div>
             </div>
           </div>
-        `).join('') : '<div style="font-size:0.84rem;color:#64748b;text-align:center;padding:12px;">Koi doubt mention nahi hai.</div>'}
+        `).join('') : `
+          <div style="border:1px dashed #2c354b;border-radius:12px;padding:24px 16px;text-align:center;background:#0b0f17;">
+            <div style="font-size:1.4rem;margin-bottom:6px;opacity:0.7;">💭</div>
+            <div style="font-size:0.86rem;color:#94a3b8;font-weight:500;">Koi doubt mention nahi hai.</div>
+            <div style="font-size:0.76rem;color:#64748b;margin-top:4px;">Upar box mein doubt likh kar add karein.</div>
+          </div>
+        `}
       `;
     } else if (type === 'bm') {
-      title = '⭐ Important Questions & Bookmark';
+      title = `<span style="display:inline-flex;align-items:center;gap:10px;"><span style="width:32px;height:32px;border-radius:10px;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.35);display:grid;place-items:center;color:#fbbf24;font-size:1rem;">★</span><span>Important Questions</span><span class="sf-menu-badge" style="background:rgba(251,191,36,0.16);color:#fde68a;">${topic.questions.length}</span></span>`;
       bodyHtml = `
-        <p style="font-size:0.82rem;color:#94a3b8;margin:0 0 12px;">${esc(topic.title)}</p>
-        <button class="sf-btn ${topic.bookmarked ? 'sf-btn-success' : ''}" style="width:100%;margin-bottom:14px;" onclick="window.__sfToggleTopicBookmark()">
-          ${topic.bookmarked ? '★ Topic Bookmarked (Click to Remove)' : '☆ Bookmark This Topic'}
+        <div style="background:#0b0f17;border:1px solid #222a3a;border-radius:10px;padding:9px 12px;font-size:0.82rem;color:#cbd5e1;margin-bottom:14px;line-height:1.4;">
+          ${esc(topic.title)}
+        </div>
+        <button class="sf-btn" style="width:100%;margin-bottom:14px;padding:11px;display:flex;align-items:center;justify-content:center;gap:8px;${topic.bookmarked ? 'background:rgba(251,191,36,0.14);border-color:rgba(251,191,36,0.5);color:#fde68a;' : 'background:#0b0f17;'}" onclick="window.__sfToggleTopicBookmark()">
+          <span>${topic.bookmarked ? '★' : '☆'}</span>
+          <span>${topic.bookmarked ? 'Topic Bookmarked (Remove)' : 'Bookmark This Topic'}</span>
         </button>
-        <form id="sf-q-form" style="display:flex;gap:8px;margin-bottom:14px;">
+        <form id="sf-q-form" style="display:flex;gap:8px;margin-bottom:16px;">
           <input type="text" class="sf-input" id="sf-q-text" placeholder="Important question add karein..." required />
-          <button type="submit" class="sf-btn sf-btn-primary" style="flex-shrink:0;">Save</button>
+          <button type="submit" class="sf-btn sf-btn-primary" style="flex-shrink:0;padding:0 16px;">Save</button>
         </form>
         ${topic.questions.length ? topic.questions.map((q, i) => `
-          <div class="sf-list-item">
-            <div class="sf-list-row">
-              <span>★ ${esc(q)}</span>
-              <button class="sf-btn sf-btn-danger" style="padding:3px 8px;font-size:0.72rem;" onclick="window.__sfRemoveQuestion(${i})">✕</button>
+          <div style="background:#0b0f17;border:1px solid #283044;border-radius:12px;padding:11px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;">
+              <span style="background:rgba(251,191,36,0.16);color:#fbbf24;font-size:0.72rem;font-weight:800;padding:3px 7px;border-radius:6px;flex-shrink:0;">Q${i + 1}</span>
+              <span style="font-size:0.86rem;line-height:1.45;color:#f1f5f9;">${esc(q)}</span>
             </div>
+            <button class="sf-btn sf-btn-danger" style="padding:4px 8px;font-size:0.72rem;flex-shrink:0;" onclick="window.__sfRemoveQuestion(${i})" title="Delete question">✕</button>
           </div>
-        `).join('') : '<div style="font-size:0.84rem;color:#64748b;text-align:center;padding:12px;">Koi important question save nahi hai.</div>'}
+        `).join('') : `
+          <div style="border:1px dashed #2c354b;border-radius:12px;padding:24px 16px;text-align:center;background:#0b0f17;">
+            <div style="font-size:1.4rem;margin-bottom:6px;opacity:0.7;">⭐</div>
+            <div style="font-size:0.86rem;color:#94a3b8;font-weight:500;">Koi important question save nahi hai.</div>
+            <div style="font-size:0.76rem;color:#64748b;margin-top:4px;">Exam ke important questions yahan save karein.</div>
+          </div>
+        `}
       `;
     }
 
