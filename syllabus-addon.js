@@ -325,7 +325,19 @@ Unit 2: Fourier & Laplace Transforms
     }
     .sf-topic-body { flex: 1; min-width: 0; }
     .sf-topic-title { font-size: 0.96rem; font-weight: 500; line-height: 1.45; }
-    .sf-topic-title.done { text-decoration: line-through; color: #64748b; }
+    .sf-topic-row.is-done {
+      border-left: 3px solid #10b981;
+      background: rgba(16, 185, 129, 0.045);
+    }
+    .sf-topic-title.done { color: #94a3b8; opacity: 0.85; }
+    .sf-done-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7; font-size: 0.7rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px;
+      margin-left: 6px; vertical-align: middle; white-space: nowrap;
+    }
     .sf-pills { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
     .sf-pill-yt {
       background: #2e161d; color: #fca5a5; border: 1px solid #5c2432;
@@ -2284,12 +2296,12 @@ Unit 2: Fourier & Laplace Transforms
                       const isPlaying = playingYtKey === `${tKey}-${vIdx}`;
                       const showAddInput = t.yt.length === 0 || addYtFormKey === tKey;
                       return `
-                        <div class="sf-topic-row">
+                        <div class="sf-topic-row ${t.done ? 'is-done' : ''}">
                           <div class="sf-topic-main">
                             <input type="checkbox" class="sf-checkbox" ${t.done ? 'checked' : ''} onchange="window.__sfToggleTopic(${subIdx}, ${uIdx}, ${tIdx}, this.checked)" />
                             <div class="sf-topic-body">
                               <div class="sf-topic-head-line">
-                                <div class="sf-topic-title ${t.done ? 'done' : ''}" style="flex:1;min-width:160px;">${esc(t.title)}</div>
+                                <div class="sf-topic-title ${t.done ? 'done' : ''}" style="flex:1;min-width:160px;">${esc(t.title)}${t.done ? '<span class="sf-done-badge">✓ Done</span>' : ''}</div>
                                 <div class="sf-pills">
                                   <button class="sf-pill-yt" onclick="window.__sfToggleYtPanel('${tKey}')">
                                     YT (${t.yt.length})
