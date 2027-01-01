@@ -2303,8 +2303,8 @@ Unit 2: Fourier & Laplace Transforms
                               <div class="sf-topic-head-line">
                                 <div class="sf-topic-title ${t.done ? 'done' : ''}" style="flex:1;min-width:160px;">${esc(t.title)}${t.done ? '<span class="sf-done-badge">✓ Done</span>' : ''}</div>
                                 <div class="sf-pills">
-                                  <button class="sf-pill-yt" onclick="window.__sfToggleYtPanel('${tKey}')">
-                                    YT (${t.yt.length})
+                                  <button class="${t.yt.length > 0 ? 'sf-pill-yt' : 'sf-pill-icon'}" onclick="window.__sfToggleYtPanel('${tKey}')" title="${t.yt.length > 0 ? 'Watch YouTube videos' : 'Add YouTube video'}">
+                                    ${t.yt.length > 0 ? `YT (${t.yt.length})` : '+'}
                                   </button>
                                   <button class="sf-pill-icon ${hasStar ? 'active-star' : ''}" onclick="window.__sfOpenModal('bm', ${subIdx}, ${uIdx}, ${tIdx})" title="Important Questions & Bookmark">
                                     ${hasStar ? '★' : '☆'}${t.questions.length ? ` (${t.questions.length})` : ''}
