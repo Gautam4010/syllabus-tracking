@@ -1648,13 +1648,25 @@ Unit 2: Fourier & Laplace Transforms
     };
 
     rootApp.innerHTML = `
-      <div class="sf-container">
-        <div class="sf-header" style="flex-wrap:nowrap;">
-          <h2 style="white-space:nowrap;">🎓 B.Tech Journey</h2>
+      <div class="bh-wrap">
+        <nav class="bh-nav">
+          <div class="bh-logo">
+            <div class="bh-logo-box">SF</div>
+            <span>SyllabusFlow</span>
+            <span class="bh-logo-sub">&bull; B.Tech 1–8 Sem</span>
+          </div>
+          <div class="bh-nav-mid">
+            <div class="bh-seg">
+              <button id="bh-tr-home">Home</button>
+              <button class="active">Tracker</button>
+            </div>
+          </div>
           <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
-            <button class="sf-btn sf-btn-primary" id="sf-add-more-btn">+ Upload${selectedSemester === 'all' ? '' : ` Sem ${selectedSemester}`}</button>
+            <button class="sf-btn sf-btn-primary" id="sf-add-more-btn" style="padding:8px 13px;font-size:0.82rem;">+ Upload${selectedSemester === 'all' ? '' : ` Sem ${selectedSemester}`}</button>
             <div class="sf-menu-wrap">
-              <button class="sf-dots-btn" id="sf-dots-btn" title="More options">⋮</button>
+              <button class="sf-dots-btn" id="sf-dots-btn" title="More options" aria-label="Menu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
+              </button>
               ${menuOpen ? `
                 <div class="sf-dropdown" id="sf-dropdown">
                   <button class="sf-menu-item" id="sf-m-home"><span>🏠 Home</span></button>
@@ -1679,7 +1691,7 @@ Unit 2: Fourier & Laplace Transforms
               ` : ''}
             </div>
           </div>
-        </div>
+        </nav>
 
         ${searchOpen ? `
           <div style="display:flex;gap:8px;margin-bottom:14px;">
@@ -1687,20 +1699,6 @@ Unit 2: Fourier & Laplace Transforms
             <button class="sf-btn" id="sf-search-close">✕</button>
           </div>
         ` : ''}
-
-        <!-- Overall Journey Progress Card -->
-        <div style="background:linear-gradient(135deg, rgba(220,38,38,0.16), rgba(20,25,35,0.95));border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:20px;margin-bottom:18px;">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;gap:10px;flex-wrap:wrap;">
-            <span style="font-size:0.84rem;color:#cbd5e1;font-weight:600;">Overall Course Progress</span>
-            <strong style="font-size:1.45rem;color:#fff;">${journeyPct}%</strong>
-          </div>
-          <div class="sf-track" style="height:8px;margin-bottom:10px;background:rgba(255,255,255,0.14);">
-            <div class="sf-fill" style="width:${journeyPct}%;"></div>
-          </div>
-          <div style="font-size:0.8rem;color:#cbd5e1;">
-            ${indexed.length} Subjects &bull; ${journeyDone}/${journeyTotal} Topics &bull; ${journeyVideos} Videos &bull; ${journeyDoubts} Open Doubts
-          </div>
-        </div>
 
         <!-- Semester Tabs (clean wrap, no scrollbar) -->
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
@@ -1736,6 +1734,8 @@ Unit 2: Fourier & Laplace Transforms
       </div>
     `;
 
+    const trHome = document.getElementById('bh-tr-home');
+    if (trHome) trHome.onclick = () => { menuOpen = false; currentView = 'home'; render(); };
     document.getElementById('sf-add-more-btn').onclick = () => { menuOpen = false; currentView = 'upload'; render(); };
     document.getElementById('sf-dots-btn').onclick = e => {
       e.stopPropagation();
