@@ -546,6 +546,24 @@ Unit 2: Fourier & Laplace Transforms
         <button id="sf-generate-btn" class="sf-btn sf-btn-success" style="width:100%;padding:13px;font-size:0.96rem;">
           Generate Subject-Wise Syllabus →
         </button>
+
+        <div style="margin-top:24px;padding-top:20px;border-top:1px solid #232938;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0;font-size:1rem;">🧩 Manual Unit-Wise Paste</h3>
+              <p style="margin:3px 0 0;font-size:0.78rem;color:#94a3b8;">Upar se copy karke niche Unit 1, Unit 2, Unit 3 mein paste karein — topics automatically split ho jayenge.</p>
+            </div>
+            <button type="button" class="sf-btn sf-btn-primary" id="sf-manual-add-unit" style="padding:6px 12px;font-size:0.8rem;">+ Add Unit</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <input type="text" id="sf-manual-code" class="sf-input" style="max-width:130px;font-weight:700;" placeholder="Code (e.g. MA-301)" />
+            <input type="text" id="sf-manual-subject" class="sf-input" style="flex:1;" placeholder="Subject Name (e.g. Probability & Statistics)" />
+          </div>
+          <div id="sf-manual-units-container"></div>
+          <button type="button" id="sf-manual-save-btn" class="sf-btn sf-btn-success" style="width:100%;padding:12px;font-size:0.94rem;margin-top:6px;">
+            ✅ Save Unit-Wise Syllabus →
+          </button>
+        </div>
       </div>
     `;
 
@@ -604,6 +622,82 @@ Unit 2: Fourier & Laplace Transforms
         return;
       }
       renderUnitWisePreview(parsed, showBack);
+    };
+
+    // Inline Manual Unit-Wise Builder
+    const manualUnitsContainer = document.getElementById('sf-manual-units-container');
+    let manualUnitCounter = 0;
+
+    function addManualUnitRow(defaultTitle = '') {
+      manualUnitCounter++;
+      const row = document.createElement('div');
+      row.className = 'sf-manual-unit-row';
+      row.style.cssText = 'background:#0c0f17;border:1px solid #232938;border-radius:12px;padding:12px;margin-bottom:10px;';
+      row.innerHTML = `
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+          <span style="background:#e11d48;color:#fff;font-size:0.74rem;font-weight:700;padding:4px 9px;border-radius:6px;flex-shrink:0;">Unit ${manualUnitCounter}</span>
+          <input type="text" class="sf-input sf-mu-title" style="flex:1;padding:7px 10px;" value="${esc(defaultTitle)}" placeholder="Unit title (e.g. Random Variables)" />
+          <button type="button" class="sf-btn sf-btn-danger sf-mu-del" style="padding:5px 8px;font-size:0.74rem;" title="Remove Unit">✕</button>
+        </div>
+        <textarea class="sf-textarea sf-mu-topics" rows="3" style="margin:0;font-size:0.82rem;" placeholder="Upar se is Unit ke topics yahan paste karein..."></textarea>
+      `;
+      row.querySelector('.sf-mu-del').onclick = () => {
+        if (manualUnitsContainer.children.length <= 1) return;
+        row.remove();
+        [...manualUnitsContainer.children].forEach((el, idx) => {
+          const badge = el.querySelector('span');
+          if (badge) badge.textContent = `Unit ${idx + 1}`;
+        });
+      };
+      manualUnitsContainer.appendChild(row);
+    }
+
+    addManualUnitRow();
+    document.getElementById('sf-manual-add-unit').onclick = () => addManualUnitRow();
+
+    document.getElementById('sf-manual-save-btn').onclick = () => {
+      const code = document.getElementById('sf-manual-code').value.trim() || `SUB-${loadData().length + 1}`;
+      const name = document.getElementById('sf-manual-subject').value.trim() || 'My Syllabus';
+      const rows = [...manualUnitsContainer.querySelectorAll('.sf-manual-unit-row')];
+      const units = [];
+
+      rows.forEach((row, idx) => {
+        const title = row.querySelector('.sf-mu-title').value.trim() || `Unit ${idx + 1}`;
+        const rawText = row.querySelector('.sf-mu-topics').value.trim();
+        if (!rawText) return;
+
+        // Merge wrapped lines then split cleanly by commas/semicolons/newlines while respecting ()
+        const rawLines = rawText.split(/\r?\n/).map(l => l.replace(/^[-*•●▪]\s+/, '').trim()).filter(Boolean);
+        const merged = [];
+        for (const l of rawLines) {
+          if (merged.length && shouldMergeLines(merged[merged.length - 1], l)) {
+            merged[merged.length - 1] += ' ' + l;
+          } else {
+            merged.push(l);
+          }
+        }
+        const topics = [];
+        for (const block of merged) {
+          const parts = splitTopicsRespectingParens(block);
+          for (const p of parts) {
+            if (p.length > 1) {
+              topics.push({ title: p, done: false, yt: [], bookmarked: false, doubts: [], questions: [] });
+            }
+          }
+        }
+        if (topics.length) {
+          units.push({ title, topics, open: true });
+        }
+      });
+
+      if (!units.length) {
+        alert('Kam se kam 1 unit mein topics paste karein.');
+        return;
+      }
+
+      saveData([...loadData(), { code, name, units }]);
+      activeSubjectIndex = null;
+      render();
     };
   }
 

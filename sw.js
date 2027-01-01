@@ -1,4 +1,4 @@
-const CACHE_NAME = 'btechhub-pwa-v8';
+const CACHE_NAME = 'btechhub-pwa-v9';
 const STATIC_ASSETS = [
   './',
   './index.html',
