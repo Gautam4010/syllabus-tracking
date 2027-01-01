@@ -201,7 +201,10 @@ Unit 2: Fourier & Laplace Transforms
     }
     .sf-topic-row {
       padding: 14px 16px; border-top: 1px solid #1e2536;
-      display: flex; align-items: flex-start; gap: 12px;
+      display: flex; flex-direction: column; gap: 0;
+    }
+    .sf-topic-main {
+      display: flex; align-items: flex-start; gap: 12px; width: 100%;
     }
     .sf-checkbox {
       width: 20px; height: 20px; margin-top: 2px; cursor: pointer;
@@ -703,77 +706,56 @@ Unit 2: Fourier & Laplace Transforms
       background: #0b0f17;
       border: 1px solid #222a3a;
       border-radius: 14px;
+      width: 100%;
     }
-    .sf-yt-bar {
-      display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
-    }
-    .sf-yt-pills-left {
+    .sf-yt-top-row {
       display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
-      width: 100%; overflow-x: auto; padding-bottom: 2px;
+      width: 100%; margin-bottom: 10px;
     }
-    .sf-yt-watched-meta {
-      font-size: 0.72rem; color: #94a3b8; font-weight: 600;
-      margin-left: auto; white-space: nowrap; flex-shrink: 0;
+    .sf-yt-pills-scroll {
+      display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
+      overflow-x: auto; flex: 1; min-width: 0; scrollbar-width: none;
     }
-    .sf-yt-bar-right {
-      display: flex; align-items: center; gap: 8px;
-      width: 100%; flex-wrap: nowrap;
-    }
-    .sf-yt-bar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
-    .sf-yt-mark-btn {
-      background: #141923; color: #e2e8f0; border: 1px solid #334155;
-      padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 600;
-      cursor: pointer; font-family: inherit; white-space: nowrap;
-    }
-    .sf-yt-mark-btn.done { background: rgba(16,185,129,0.14); border-color: #10b981; color: #6ee7b7; }
-    .sf-yt-open-link {
-      color: #f87171; font-size: 0.75rem; font-weight: 700;
-      text-decoration: none; display: inline-flex; align-items: center; gap: 3px;
-      white-space: nowrap; padding: 6px 9px; border-radius: 8px;
-      background: rgba(220,38,38,0.1); border: 1px solid rgba(220,38,38,0.28);
-    }
-    .sf-yt-open-link:hover { background: rgba(220,38,38,0.18); }
-    .sf-yt-player-wrap {
-      position: relative; width: 100%; max-width: 380px;
-      aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
-      background: #000; border: 1px solid #283044; cursor: pointer;
-    }
-    .sf-yt-add-row {
-      display: flex; gap: 6px; margin-top: 10px; max-width: 480px; flex-wrap: nowrap;
-    }
-    @media (min-width: 720px) {
-      .sf-yt-bar { flex-direction: row; align-items: center; justify-content: space-between; }
-      .sf-yt-pills-left, .sf-yt-bar-right { width: auto; }
-      .sf-yt-watched-meta { margin-left: 6px; }
-      .sf-yt-bar-right { justify-content: flex-end; }
-    }
+    .sf-yt-pills-scroll::-webkit-scrollbar { display: none; }
     .sf-v-pill {
       background: #1a2030; color: #cbd5e1; border: 1px solid #2c354b;
-      padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
-      cursor: pointer; font-family: inherit;
+      padding: 5px 11px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; font-family: inherit; white-space: nowrap; flex-shrink: 0;
     }
     .sf-v-pill.active { background: #dc2626; border-color: #dc2626; color: #fff; }
     .sf-v-pill.watched { border-color: #10b981; color: #6ee7b7; }
     .sf-v-pill.active.watched { background: #10b981; border-color: #10b981; color: #fff; }
-    .sf-yt-watched-meta { font-size: 0.78rem; color: #94a3b8; font-weight: 600; margin-left: 4px; }
-    .sf-yt-bar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .sf-yt-mark-btn {
-      background: transparent; color: #e2e8f0; border: 1px solid #334155;
-      padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
-      cursor: pointer; font-family: inherit;
+    .sf-yt-watched-meta {
+      font-size: 0.74rem; color: #94a3b8; font-weight: 600;
+      white-space: nowrap; flex-shrink: 0;
     }
-    .sf-yt-mark-btn.done { background: rgba(16,185,129,0.14); border-color: #10b981; color: #6ee7b7; }
-    .sf-yt-open-link {
-      color: #f87171; font-size: 0.8rem; font-weight: 700;
-      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
-    }
-    .sf-yt-open-link:hover { text-decoration: underline; }
     .sf-yt-player-wrap {
-      position: relative; width: 100%; max-width: 360px;
-      aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+      position: relative; width: 100%; max-width: 400px;
+      aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
       background: #000; border: 1px solid #283044; cursor: pointer;
     }
     .sf-yt-player-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sf-yt-player-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .sf-yt-action-bar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+      width: 100%; max-width: 400px; margin-top: 10px;
+    }
+    .sf-yt-mark-btn {
+      flex: 1; background: #141923; color: #e2e8f0; border: 1px solid #334155;
+      padding: 7px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 600;
+      cursor: pointer; font-family: inherit; white-space: nowrap; text-align: center;
+    }
+    .sf-yt-mark-btn.done { background: rgba(16,185,129,0.14); border-color: #10b981; color: #6ee7b7; }
+    .sf-yt-open-link {
+      color: #f87171; font-size: 0.76rem; font-weight: 700;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 3px;
+      white-space: nowrap; flex-shrink: 0; padding: 7px 10px; border-radius: 8px;
+      background: rgba(220,38,38,0.1); border: 1px solid rgba(220,38,38,0.28);
+    }
+    .sf-yt-open-link:hover { background: rgba(220,38,38,0.18); }
+    .sf-yt-add-row {
+      display: flex; gap: 6px; margin-top: 10px; max-width: 400px; flex-wrap: nowrap;
+    }
     .sf-yt-play-btn {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
       width: 56px; height: 40px; border-radius: 12px;
@@ -2172,68 +2154,69 @@ Unit 2: Fourier & Laplace Transforms
                       const showAddInput = t.yt.length === 0 || addYtFormKey === tKey;
                       return `
                         <div class="sf-topic-row">
-                          <input type="checkbox" class="sf-checkbox" ${t.done ? 'checked' : ''} onchange="window.__sfToggleTopic(${subIdx}, ${uIdx}, ${tIdx}, this.checked)" />
-                          <div class="sf-topic-body">
-                            <div class="sf-topic-head-line">
-                              <div class="sf-topic-title ${t.done ? 'done' : ''}" style="flex:1;min-width:180px;">${esc(t.title)}</div>
-                              <div class="sf-pills">
-                                <button class="sf-pill-yt" onclick="window.__sfToggleYtPanel('${tKey}')">
-                                  YT (${t.yt.length})
-                                </button>
-                                <button class="sf-pill-icon ${hasStar ? 'active-star' : ''}" onclick="window.__sfOpenModal('bm', ${subIdx}, ${uIdx}, ${tIdx})" title="Important Questions & Bookmark">
-                                  ${hasStar ? '★' : '☆'}${t.questions.length ? ` (${t.questions.length})` : ''}
-                                </button>
-                                <button class="sf-pill-icon ${openDoubts ? 'active-doubt' : ''}" onclick="window.__sfOpenModal('doubt', ${subIdx}, ${uIdx}, ${tIdx})" title="Doubts">
-                                  ?${t.doubts.length ? ` (${t.doubts.length})` : ''}
-                                </button>
+                          <div class="sf-topic-main">
+                            <input type="checkbox" class="sf-checkbox" ${t.done ? 'checked' : ''} onchange="window.__sfToggleTopic(${subIdx}, ${uIdx}, ${tIdx}, this.checked)" />
+                            <div class="sf-topic-body">
+                              <div class="sf-topic-head-line">
+                                <div class="sf-topic-title ${t.done ? 'done' : ''}" style="flex:1;min-width:160px;">${esc(t.title)}</div>
+                                <div class="sf-pills">
+                                  <button class="sf-pill-yt" onclick="window.__sfToggleYtPanel('${tKey}')">
+                                    YT (${t.yt.length})
+                                  </button>
+                                  <button class="sf-pill-icon ${hasStar ? 'active-star' : ''}" onclick="window.__sfOpenModal('bm', ${subIdx}, ${uIdx}, ${tIdx})" title="Important Questions & Bookmark">
+                                    ${hasStar ? '★' : '☆'}${t.questions.length ? ` (${t.questions.length})` : ''}
+                                  </button>
+                                  <button class="sf-pill-icon ${openDoubts ? 'active-doubt' : ''}" onclick="window.__sfOpenModal('doubt', ${subIdx}, ${uIdx}, ${tIdx})" title="Doubts">
+                                    ?${t.doubts.length ? ` (${t.doubts.length})` : ''}
+                                  </button>
+                                </div>
                               </div>
                             </div>
-
-                            ${isYtOpen ? `
-                              <div class="sf-yt-panel">
-                                ${t.yt.length ? `
-                                  <div class="sf-yt-bar">
-                                    <div class="sf-yt-pills-left">
-                                      ${t.yt.map((v, i) => `
-                                        <button class="sf-v-pill ${i === vIdx ? 'active' : ''} ${v.watched ? 'watched' : ''}" onclick="window.__sfSelectVideo('${tKey}', ${i})">V${i + 1}</button>
-                                      `).join('')}
-                                      <button class="sf-v-pill" onclick="window.__sfToggleAddYtForm('${tKey}')" title="Add another YouTube video">+ Add</button>
-                                      <span class="sf-yt-watched-meta">${watchedCount}/${t.yt.length} watched</span>
-                                    </div>
-                                    <div class="sf-yt-bar-right">
-                                      <button class="sf-yt-mark-btn ${activeVid.watched ? 'done' : ''}" onclick="window.__sfToggleVideoWatched(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})">
-                                        ${activeVid.watched ? '✓ Watched' : 'Mark Watched'}
-                                      </button>
-                                      <div class="sf-yt-bar-actions">
-                                        <a class="sf-yt-open-link" href="${esc(activeVid.url)}" target="_blank" rel="noopener">YouTube ↗</a>
-                                        <button class="sf-btn sf-btn-danger" style="padding:5px 8px;font-size:0.74rem;" onclick="window.__sfDeleteInlineYt(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})" title="Remove video">✕</button>
-                                      </div>
-                                    </div>
-                                  </div>
-
-                                  ${embedBase ? `
-                                    <div class="sf-yt-player-wrap" onclick="window.__sfPlayInlineYt('${tKey}-${vIdx}')">
-                                      ${isPlaying
-                                        ? `<iframe src="${esc(embedBase)}${embedBase.includes('?') ? '&' : '?'}autoplay=1" allowfullscreen allow="autoplay; encrypted-media"></iframe>`
-                                        : `${vidId
-                                            ? `<img src="https://i.ytimg.com/vi/${esc(vidId)}/hqdefault.jpg" alt="YouTube thumbnail" loading="lazy" />`
-                                            : `<div style="width:100%;height:100%;display:grid;place-items:center;color:#94a3b8;font-size:0.85rem;">YouTube Playlist</div>`
-                                          }
-                                           <button class="sf-yt-play-btn" type="button" aria-label="Play video">▶</button>`
-                                      }
-                                    </div>
-                                  ` : ''}
-                                ` : `<div style="font-size:0.82rem;color:#94a3b8;margin-bottom:6px;">Is topic ke liye YouTube link paste karein:</div>`}
-
-                                ${showAddInput ? `
-                                  <form class="sf-yt-add-row" onsubmit="window.__sfAddInlineYt(event, ${subIdx}, ${uIdx}, ${tIdx}, '${tKey}')">
-                                    <input type="url" class="sf-input" style="flex:1;min-width:0;padding:7px 10px;font-size:0.8rem;" placeholder="Paste YouTube link..." required />
-                                    <button type="submit" class="sf-btn sf-btn-primary" style="padding:7px 12px;font-size:0.78rem;white-space:nowrap;flex-shrink:0;">+ Add</button>
-                                  </form>
-                                ` : ''}
-                              </div>
-                            ` : ''}
                           </div>
+
+                          ${isYtOpen ? `
+                            <div class="sf-yt-panel">
+                              ${t.yt.length ? `
+                                <div class="sf-yt-top-row">
+                                  <div class="sf-yt-pills-scroll">
+                                    ${t.yt.map((v, i) => `
+                                      <button class="sf-v-pill ${i === vIdx ? 'active' : ''} ${v.watched ? 'watched' : ''}" onclick="window.__sfSelectVideo('${tKey}', ${i})">V${i + 1}</button>
+                                    `).join('')}
+                                    <button class="sf-v-pill" onclick="window.__sfToggleAddYtForm('${tKey}')" title="Add another YouTube video">+ Add</button>
+                                  </div>
+                                  <span class="sf-yt-watched-meta">${watchedCount}/${t.yt.length} watched</span>
+                                </div>
+
+                                ${embedBase ? `
+                                  <div class="sf-yt-player-wrap" onclick="window.__sfPlayInlineYt('${tKey}-${vIdx}')">
+                                    ${isPlaying
+                                      ? `<iframe src="${esc(embedBase)}${embedBase.includes('?') ? '&' : '?'}autoplay=1" allowfullscreen allow="autoplay; encrypted-media"></iframe>`
+                                      : `${vidId
+                                          ? `<img src="https://i.ytimg.com/vi/${esc(vidId)}/hqdefault.jpg" alt="YouTube thumbnail" loading="lazy" />`
+                                          : `<div style="width:100%;height:100%;display:grid;place-items:center;color:#94a3b8;font-size:0.85rem;">YouTube Playlist</div>`
+                                        }
+                                         <button class="sf-yt-play-btn" type="button" aria-label="Play video">▶</button>`
+                                    }
+                                  </div>
+                                ` : ''}
+
+                                <div class="sf-yt-action-bar">
+                                  <button class="sf-yt-mark-btn ${activeVid.watched ? 'done' : ''}" onclick="window.__sfToggleVideoWatched(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})">
+                                    ${activeVid.watched ? '✓ Watched' : 'Mark Watched'}
+                                  </button>
+                                  <a class="sf-yt-open-link" href="${esc(activeVid.url)}" target="_blank" rel="noopener">YouTube ↗</a>
+                                  <button class="sf-btn sf-btn-danger" style="padding:6px 10px;font-size:0.76rem;flex-shrink:0;" onclick="window.__sfDeleteInlineYt(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})" title="Remove video">✕</button>
+                                </div>
+                              ` : `<div style="font-size:0.82rem;color:#94a3b8;margin-bottom:6px;">Is topic ke liye YouTube link paste karein:</div>`}
+
+                              ${showAddInput ? `
+                                <form class="sf-yt-add-row" onsubmit="window.__sfAddInlineYt(event, ${subIdx}, ${uIdx}, ${tIdx}, '${tKey}')">
+                                  <input type="url" class="sf-input" style="flex:1;min-width:0;padding:7px 10px;font-size:0.8rem;" placeholder="Paste YouTube link..." required />
+                                  <button type="submit" class="sf-btn sf-btn-primary" style="padding:7px 12px;font-size:0.78rem;white-space:nowrap;flex-shrink:0;">+ Add</button>
+                                </form>
+                              ` : ''}
+                            </div>
+                          ` : ''}
                         </div>
                       `;
                     }).join('')}
