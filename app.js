@@ -639,15 +639,47 @@ document.querySelectorAll('[data-sample]').forEach(btn => {
   });
 });
 
-document.getElementById('syllabus-file-input').addEventListener('change', e => {
+document.getElementById('syllabus-file-input').addEventListener('change', async e => {
   const file = e.target.files[0];
   if (!file) return;
-  document.getElementById('upload-file-name').textContent = `Uploaded: ${file.name}`;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    document.getElementById('syllabus-textarea').value = ev.target.result || '';
-  };
-  reader.readAsText(file);
+  const statusEl = document.getElementById('upload-file-name');
+  const textarea = document.getElementById('syllabus-textarea');
+  const ext = file.name.split('.').pop().toLowerCase();
+
+  statusEl.textContent = `Reading ${file.name}...`;
+
+  try {
+    if (ext === 'pdf') {
+      if (typeof pdfjsLib === 'undefined') {
+        throw new Error('PDF library failed to load. Check internet connection.');
+      }
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        fullText += content.items.map(item => item.str).join(' ') + '\n';
+      }
+      textarea.value = fullText.trim();
+      statusEl.textContent = `Uploaded PDF: ${file.name} (${pdf.numPages} pages)`;
+    } else if (ext === 'docx') {
+      if (typeof mammoth === 'undefined') {
+        throw new Error('Word (.docx) library failed to load. Check internet connection.');
+      }
+      const arrayBuffer = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({ arrayBuffer });
+      textarea.value = (result.value || '').trim();
+      statusEl.textContent = `Uploaded Word: ${file.name}`;
+    } else {
+      const text = await file.text();
+      textarea.value = text;
+      statusEl.textContent = `Uploaded: ${file.name}`;
+    }
+  } catch (err) {
+    statusEl.textContent = `Error: ${err.message}`;
+  }
 });
 
 document.getElementById('parse-syllabus-btn').addEventListener('click', () => {

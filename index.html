@@ -146,9 +146,9 @@
 
           <div class="upload-box" style="border: 2px dashed var(--border); border-radius: 10px; padding: 16px; text-align: center; background: var(--bg);">
             <label for="syllabus-file-input" class="btn-primary" style="display:inline-block; cursor:pointer;">
-              📄 Upload Syllabus File (.txt, .md, .csv)
+              📄 Upload Syllabus File (.pdf, .docx, .txt, .md, .csv)
             </label>
-            <input type="file" id="syllabus-file-input" accept=".txt,.md,.csv,.text" hidden />
+            <input type="file" id="syllabus-file-input" accept=".txt,.md,.csv,.text,.pdf,.docx" hidden />
             <div id="upload-file-name" style="margin-top:8px; font-size:0.82rem; color:var(--text-muted);">No file chosen</div>
           </div>
 
@@ -193,6 +193,8 @@ Subject: Operating Systems
     </div>
   </div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
