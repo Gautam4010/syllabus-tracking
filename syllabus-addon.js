@@ -424,6 +424,41 @@ Unit 2: Fourier & Laplace Transforms
       .sf-features-grid, .sf-steps-grid { grid-template-columns: 1fr; }
       .sf-float-chip { position: static; display: inline-block; margin-top: 10px; margin-right: 8px; }
     }
+
+    /* ===== THREE-DOT MENU & GLOBAL VIEWS ===== */
+    .sf-menu-wrap { position: relative; }
+    .sf-dots-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid #283044; background: #141923; color: #f8fafc;
+      font-size: 1.25rem; line-height: 1; cursor: pointer;
+      display: grid; place-items: center; transition: 0.15s ease;
+    }
+    .sf-dots-btn:hover { background: #1c2333; border-color: #3a4561; }
+    .sf-dropdown {
+      position: absolute; top: 44px; right: 0; min-width: 225px;
+      background: #141923; border: 1px solid #2c354b; border-radius: 14px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.6); padding: 6px;
+      z-index: 1000;
+    }
+    .sf-menu-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 9px 12px; border: none; background: transparent;
+      color: #e2e8f0; border-radius: 9px; font-size: 0.85rem; font-weight: 500;
+      cursor: pointer; text-align: left; font-family: inherit;
+    }
+    .sf-menu-item:hover { background: #1e2638; color: #fff; }
+    .sf-menu-item.danger { color: #fca5a5; }
+    .sf-menu-item.danger:hover { background: rgba(239,68,68,0.16); }
+    .sf-menu-sep { height: 1px; background: #232938; margin: 5px 4px; }
+    .sf-menu-badge {
+      background: rgba(99,102,241,0.22); color: #c7d2fe;
+      padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    }
+    .sf-global-card {
+      background: #141923; border: 1px solid #232938; border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 10px;
+    }
+    .sf-global-meta { font-size: 0.75rem; color: #94a3b8; margin-bottom: 5px; }
   `;
   document.head.appendChild(style);
 
@@ -435,9 +470,12 @@ Unit 2: Fourier & Laplace Transforms
   rootApp.id = 'sf-custom-root';
   document.body.appendChild(rootApp);
 
-  let currentView = 'home'; // 'home' | 'upload' | 'subjects' | 'detail'
+  let currentView = 'home'; // 'home' | 'upload' | 'subjects' | 'detail' | 'doubts' | 'bookmarks'
   let activeSubjectIndex = null;
   let selectedSemester = 'all'; // 'all' | 1..8
+  let menuOpen = false;
+  let searchOpen = false;
+  let searchQuery = '';
   let modalState = null; // { type: 'yt'|'doubt'|'bm', si, ui, ti }
 
   function semOptionsHtml(selected) {
@@ -721,6 +759,10 @@ Unit 2: Fourier & Laplace Transforms
       renderHomePage(data);
     } else if (currentView === 'upload') {
       renderUploadScreen(true);
+    } else if (currentView === 'doubts') {
+      renderAllDoubtsView(data);
+    } else if (currentView === 'bookmarks') {
+      renderAllBookmarksView(data);
     } else if (activeSubjectIndex !== null && data[activeSubjectIndex]) {
       renderSubjectDetail(data[activeSubjectIndex], activeSubjectIndex);
     } else if (data.length) {
@@ -1230,9 +1272,20 @@ Unit 2: Fourier & Laplace Transforms
       })
     ].join('');
 
-    const visibleItems = selectedSemester === 'all'
+    const journeyStarred = journeyTopics.filter(t => t.bookmarked || t.questions.length).length;
+
+    const q = searchQuery.trim().toLowerCase();
+    const visibleItems = (selectedSemester === 'all'
       ? indexed
-      : indexed.filter(x => x.sub.semester === selectedSemester);
+      : indexed.filter(x => x.sub.semester === selectedSemester)
+    ).filter(x => {
+      if (!q) return true;
+      const inSub = x.sub.name.toLowerCase().includes(q) || x.sub.code.toLowerCase().includes(q);
+      const inTopic = x.sub.units.some(u =>
+        u.title.toLowerCase().includes(q) || u.topics.some(t => t.title.toLowerCase().includes(q))
+      );
+      return inSub || inTopic;
+    });
 
     // Group by semester
     const groupedMap = new Map();
@@ -1285,15 +1338,44 @@ Unit 2: Fourier & Laplace Transforms
 
     rootApp.innerHTML = `
       <div class="sf-container">
-        <div class="sf-header">
-          <h2>🎓 B.Tech Journey</h2>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="sf-btn" id="sf-go-home-btn">🏠 Home</button>
+        <div class="sf-header" style="flex-wrap:nowrap;">
+          <h2 style="white-space:nowrap;">🎓 B.Tech Journey</h2>
+          <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
             <button class="sf-btn sf-btn-primary" id="sf-add-more-btn">+ Upload${selectedSemester === 'all' ? '' : ` Sem ${selectedSemester}`}</button>
-            <button class="sf-btn" id="sf-export-btn" title="Export Backup">Export</button>
-            <button class="sf-btn sf-btn-danger" id="sf-clear-btn" title="Clear All">Clear</button>
+            <div class="sf-menu-wrap">
+              <button class="sf-dots-btn" id="sf-dots-btn" title="More options">⋮</button>
+              ${menuOpen ? `
+                <div class="sf-dropdown" id="sf-dropdown">
+                  <button class="sf-menu-item" id="sf-m-home"><span>🏠 Home</span></button>
+                  <button class="sf-menu-item" id="sf-m-search"><span>🔍 Search Topics</span></button>
+                  <button class="sf-menu-item" id="sf-m-doubts">
+                    <span>❓ All Doubts</span>
+                    <span class="sf-menu-badge">${journeyDoubts}</span>
+                  </button>
+                  <button class="sf-menu-item" id="sf-m-bookmarks">
+                    <span>⭐ Bookmarked Qs</span>
+                    <span class="sf-menu-badge">${journeyStarred}</span>
+                  </button>
+                  <div class="sf-menu-sep"></div>
+                  <label class="sf-menu-item" style="cursor:pointer;">
+                    <span>📥 Import JSON</span>
+                    <input type="file" id="sf-import-input" accept=".json" hidden />
+                  </label>
+                  <button class="sf-menu-item" id="sf-export-btn"><span>💾 Export JSON</span></button>
+                  <div class="sf-menu-sep"></div>
+                  <button class="sf-menu-item danger" id="sf-clear-btn"><span>🗑 Clear All Data</span></button>
+                </div>
+              ` : ''}
+            </div>
           </div>
         </div>
+
+        ${searchOpen ? `
+          <div style="display:flex;gap:8px;margin-bottom:14px;">
+            <input type="text" id="sf-search-input" class="sf-input" placeholder="Search subject, code, unit or topic..." value="${esc(searchQuery)}" />
+            <button class="sf-btn" id="sf-search-close">✕</button>
+          </div>
+        ` : ''}
 
         <!-- Overall Journey Progress Card -->
         <div style="background:linear-gradient(135deg, rgba(99,102,241,0.18), rgba(16,185,129,0.1));border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:18px;margin-bottom:18px;">
@@ -1341,24 +1423,173 @@ Unit 2: Fourier & Laplace Transforms
       </div>
     `;
 
-    document.getElementById('sf-go-home-btn').onclick = () => { currentView = 'home'; render(); };
-    document.getElementById('sf-add-more-btn').onclick = () => { currentView = 'upload'; render(); };
-    document.getElementById('sf-export-btn').onclick = () => {
-      const blob = new Blob([JSON.stringify(loadData(), null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'syllabus-tracking-backup.json';
-      a.click();
+    document.getElementById('sf-add-more-btn').onclick = () => { menuOpen = false; currentView = 'upload'; render(); };
+    document.getElementById('sf-dots-btn').onclick = e => {
+      e.stopPropagation();
+      menuOpen = !menuOpen;
+      render();
     };
-    document.getElementById('sf-clear-btn').onclick = () => {
-      if (confirm('Saara uploaded syllabus aur progress clear karna hai?')) {
-        saveData([]);
-        activeSubjectIndex = null;
-        selectedSemester = 'all';
+
+    const searchInput = document.getElementById('sf-search-input');
+    if (searchInput) {
+      searchInput.oninput = e => {
+        searchQuery = e.target.value;
+        const pos = searchInput.selectionStart;
         render();
+        const next = document.getElementById('sf-search-input');
+        if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+      };
+    }
+    const searchClose = document.getElementById('sf-search-close');
+    if (searchClose) {
+      searchClose.onclick = () => { searchOpen = false; searchQuery = ''; render(); };
+    }
+
+    if (menuOpen) {
+      const mHome = document.getElementById('sf-m-home');
+      if (mHome) mHome.onclick = () => { menuOpen = false; currentView = 'home'; render(); };
+      const mSearch = document.getElementById('sf-m-search');
+      if (mSearch) mSearch.onclick = () => { menuOpen = false; searchOpen = true; render(); setTimeout(() => { const el = document.getElementById('sf-search-input'); if (el) el.focus(); }, 20); };
+      const mDoubts = document.getElementById('sf-m-doubts');
+      if (mDoubts) mDoubts.onclick = () => { menuOpen = false; currentView = 'doubts'; render(); };
+      const mBm = document.getElementById('sf-m-bookmarks');
+      if (mBm) mBm.onclick = () => { menuOpen = false; currentView = 'bookmarks'; render(); };
+
+      const impInput = document.getElementById('sf-import-input');
+      if (impInput) {
+        impInput.onchange = async e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            if (Array.isArray(parsed)) {
+              saveData(parsed);
+              menuOpen = false;
+              selectedSemester = 'all';
+              render();
+            } else {
+              alert('Invalid JSON backup file.');
+            }
+          } catch {
+            alert('Invalid JSON backup file.');
+          }
+        };
       }
-    };
+
+      document.getElementById('sf-export-btn').onclick = () => {
+        menuOpen = false;
+        const blob = new Blob([JSON.stringify(loadData(), null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'syllabus-tracking-backup.json';
+        a.click();
+        render();
+      };
+      document.getElementById('sf-clear-btn').onclick = () => {
+        menuOpen = false;
+        if (confirm('Saara uploaded syllabus aur progress clear karna hai?')) {
+          saveData([]);
+          activeSubjectIndex = null;
+          selectedSemester = 'all';
+          render();
+        } else {
+          render();
+        }
+      };
+
+      setTimeout(() => {
+        const closeOutside = ev => {
+          if (!ev.target.closest || !ev.target.closest('.sf-menu-wrap')) {
+            menuOpen = false;
+            document.removeEventListener('click', closeOutside);
+            render();
+          }
+        };
+        document.addEventListener('click', closeOutside);
+      }, 0);
+    }
   }
+
+  function renderAllDoubtsView(data) {
+    const items = [];
+    data.forEach((sub, si) => {
+      const sem = Number(sub.semester) || 1;
+      sub.units.forEach((u, ui) => {
+        u.topics.forEach((rawT, ti) => {
+          const t = normalizeTopic(rawT);
+          t.doubts.forEach((d, di) => {
+            items.push({ sem, subName: sub.name, code: sub.code, unitTitle: u.title, topicTitle: t.title, d, si, ui, ti, di });
+          });
+        });
+      });
+    });
+
+    rootApp.innerHTML = `
+      <div class="sf-container">
+        <div class="sf-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="sf-btn" onclick="window.__sfBackToGrid()">← Back</button>
+            <h2>❓ All Doubts (${items.length})</h2>
+          </div>
+        </div>
+        ${items.length ? items.map(it => `
+          <div class="sf-global-card">
+            <div class="sf-global-meta">Sem ${it.sem} &bull; ${esc(it.code)} &bull; ${esc(it.topicTitle)}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <div style="font-size:0.92rem;${it.d.resolved ? 'text-decoration:line-through;color:#64748b;' : ''}">${esc(it.d.text)}</div>
+              <button class="sf-btn" style="padding:4px 10px;font-size:0.74rem;color:${it.d.resolved ? '#6ee7b7' : '#fca5a5'};flex-shrink:0;" onclick="window.__sfGlobalToggleDoubt(${it.si},${it.ui},${it.ti},${it.di})">
+                ${it.d.resolved ? 'Resolved' : 'Open'}
+              </button>
+            </div>
+          </div>
+        `).join('') : `<div style="text-align:center;padding:40px 20px;color:#94a3b8;background:#141923;border:1px dashed #334155;border-radius:16px;">Koi doubt mention nahi hai. Kisi bhi topic ke <b>?</b> button par click karke doubt add karein.</div>`}
+      </div>
+    `;
+  }
+
+  function renderAllBookmarksView(data) {
+    const items = [];
+    data.forEach((sub, si) => {
+      const sem = Number(sub.semester) || 1;
+      sub.units.forEach((u, ui) => {
+        u.topics.forEach((rawT, ti) => {
+          const t = normalizeTopic(rawT);
+          if (t.bookmarked || t.questions.length) {
+            items.push({ sem, subName: sub.name, code: sub.code, topicTitle: t.title, bookmarked: t.bookmarked, questions: t.questions, si, ui, ti });
+          }
+        });
+      });
+    });
+
+    rootApp.innerHTML = `
+      <div class="sf-container">
+        <div class="sf-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="sf-btn" onclick="window.__sfBackToGrid()">← Back</button>
+            <h2>⭐ Bookmarked Qs (${items.length})</h2>
+          </div>
+        </div>
+        ${items.length ? items.map(it => `
+          <div class="sf-global-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <div class="sf-global-meta" style="margin:0;">Sem ${it.sem} &bull; ${esc(it.code)} &bull; ${esc(it.subName)}</div>
+              <button class="sf-btn" style="padding:3px 9px;font-size:0.72rem;" onclick="window.__sfOpenSubject(${it.si})">Open →</button>
+            </div>
+            <div style="font-weight:600;color:#fbbf24;margin-bottom:6px;">★ ${esc(it.topicTitle)}</div>
+            ${it.questions.length ? it.questions.map(q => `<div style="font-size:0.84rem;color:#e2e8f0;padding:4px 0;border-top:1px solid #1e2536;">• ${esc(q)}</div>`).join('') : ''}
+          </div>
+        `).join('') : `<div style="text-align:center;padding:40px 20px;color:#94a3b8;background:#141923;border:1px dashed #334155;border-radius:16px;">Abhi koi bookmark ya important question save nahi hai. Topic ke <b>☆</b> button par click karein.</div>`}
+      </div>
+    `;
+  }
+
+  window.__sfGlobalToggleDoubt = (si, ui, ti, di) => {
+    const d = loadData();
+    const t = normalizeTopic(d[si].units[ui].topics[ti]);
+    t.doubts[di].resolved = !t.doubts[di].resolved;
+    saveData(d);
+    render();
+  };
 
   window.__sfSelectSemester = sem => { selectedSemester = sem; render(); };
   window.__sfGoUploadForSem = sem => { selectedSemester = sem; currentView = 'upload'; render(); };
@@ -1585,7 +1816,7 @@ Unit 2: Fourier & Laplace Transforms
   }
 
   window.__sfOpenSubject = idx => { activeSubjectIndex = idx; render(); };
-  window.__sfBackToGrid = () => { activeSubjectIndex = null; render(); };
+  window.__sfBackToGrid = () => { activeSubjectIndex = null; currentView = 'subjects'; render(); };
   window.__sfDeleteSubject = idx => {
     if (!confirm('Is subject ko delete karna hai?')) return;
     const data = loadData();
