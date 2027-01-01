@@ -1019,9 +1019,6 @@ Unit 2: Fourier & Laplace Transforms
             <span class="bh-logo-sub">&bull; B.Tech 1–8 Sem</span>
           </div>
           <div class="bh-nav-mid">
-            <select class="sf-det-select" id="bh-sem-select" title="Select Semester">
-              ${[1,2,3,4,5,6,7,8].map(n => `<option value="${n}" ${n === activeSem ? 'selected' : ''}>Semester ${n}</option>`).join('')}
-            </select>
             <div class="bh-seg">
               <button class="active">Home</button>
               <button id="bh-nav-tracker">Tracker</button>
