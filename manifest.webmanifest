@@ -1,13 +1,13 @@
 {
-  "name": "BtechHub — B.Tech Syllabus Hub",
-  "short_name": "BtechHub",
-  "description": "B.Tech all-semester syllabus tracker with code-locked YouTube lectures, Notes, PYQs, and Doubts.",
+  "name": "SyllabusFlow — Smart B.Tech Syllabus Tracker",
+  "short_name": "SyllabusFlow",
+  "description": "Upload PDF/Word syllabus, track unit-wise progress, YouTube lectures, doubts, and important questions.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0b0d11",
-  "theme_color": "#0b0d11",
+  "background_color": "#0c0f17",
+  "theme_color": "#dc2626",
   "icons": [
     {
       "src": "./icon-192.png",

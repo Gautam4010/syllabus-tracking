@@ -294,6 +294,38 @@ Unit 2: Fourier & Laplace Transforms
     return '';
   }
 
+  // ===== PWA INSTALL PROMPT =====
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+  });
+
+  window.__sfInstallApp = async () => {
+    menuOpen = false;
+    render();
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch {}
+      deferredInstallPrompt = null;
+      return;
+    }
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const msg = isIos
+      ? 'Safari mein neeche <b>Share</b> icon dabakar <b>"Add to Home Screen"</b> select karein.'
+      : 'Browser ke top-right <b>⋮</b> menu se <b>"Install app"</b> ya <b>"Add to Home screen"</b> select karein.';
+    openConfirmDialog({
+      icon: '📲',
+      title: 'Install SyllabusFlow App',
+      message: msg,
+      confirmLabel: 'Got it',
+      onConfirm: () => {}
+    });
+  };
+
   function openConfirmDialog({ icon = '🗑', title = 'Are you sure?', message = '', confirmLabel = 'Confirm', onConfirm }) {
     const old = document.getElementById('sf-confirm-overlay');
     if (old) old.remove();
@@ -1592,6 +1624,7 @@ Unit 2: Fourier & Laplace Transforms
                     <input type="file" id="sf-hm-import" accept=".json" hidden />
                   </label>
                   <button class="sf-menu-item" id="sf-hm-export"><span>💾 Export JSON</span></button>
+                  <button class="sf-menu-item" onclick="window.__sfInstallApp()"><span>📲 Install App</span></button>
                   <button class="sf-menu-item" onclick="window.__sfOpenAuthSetup()"><span>🔐 Google Sync Setup</span></button>
                   ${totalSubs > 0 ? `<div class="sf-menu-sep"></div><button class="sf-menu-item danger" id="sf-hm-clear"><span>🗑 Clear All Data</span></button>` : ''}
                 </div>
@@ -2250,6 +2283,7 @@ Unit 2: Fourier & Laplace Transforms
                     <input type="file" id="sf-import-input" accept=".json" hidden />
                   </label>
                   <button class="sf-menu-item" id="sf-export-btn"><span>💾 Export JSON</span></button>
+                  <button class="sf-menu-item" onclick="window.__sfInstallApp()"><span>📲 Install App</span></button>
                   <button class="sf-menu-item" onclick="window.__sfOpenAuthSetup()"><span>🔐 Google Sync Setup</span></button>
                   <div class="sf-menu-sep"></div>
                   <button class="sf-menu-item danger" id="sf-clear-btn"><span>🗑 Clear All Data</span></button>
