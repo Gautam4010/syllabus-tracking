@@ -1027,7 +1027,7 @@ Unit 2: Fourier & Laplace Transforms
             </div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
-            <button class="sf-btn sf-btn-primary" id="sf-nav-upload" style="padding:8px 13px;font-size:0.82rem;">+ Upload</button>
+            <button class="sf-btn sf-btn-primary" id="sf-nav-upload" style="padding:8px 13px;font-size:0.82rem;white-space:nowrap;">+ Upload</button>
             <div class="sf-menu-wrap">
               <button class="sf-dots-btn" id="sf-home-dots-btn" title="Menu" aria-label="Menu">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
@@ -1664,7 +1664,7 @@ Unit 2: Fourier & Laplace Transforms
             </div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
-            <button class="sf-btn sf-btn-primary" id="sf-add-more-btn" style="padding:7px 11px;font-size:0.8rem;white-space:nowrap;">+ Upload</button>
+            <button class="sf-btn sf-btn-primary" id="sf-add-more-btn" style="padding:8px 13px;font-size:0.82rem;white-space:nowrap;">+ Upload</button>
             <div class="sf-menu-wrap">
               <button class="sf-dots-btn" id="sf-dots-btn" title="More options" aria-label="Menu">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
