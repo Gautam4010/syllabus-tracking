@@ -36,6 +36,169 @@ Unit 2: Fourier & Laplace Transforms
 
   function saveData(data) {
     localStorage.setItem(SYLLABUS_KEY, JSON.stringify(data));
+    // Auto-sync to Cloud Firestore when signed in with Google
+    if (fbUser && fbDb) {
+      fbDb.collection('users').doc(fbUser.uid).set({
+        subjects: data,
+        updatedAt: Date.now()
+      }, { merge: true }).catch(() => {});
+    }
+  }
+
+  // ===== GOOGLE AUTHENTICATION & FIREBASE CLOUD SYNC =====
+  // Paste your Firebase config below OR configure directly via Menu -> Google Auth Setup
+  const DEFAULT_FIREBASE_CONFIG = null;
+  const FB_CFG_KEY = 'sf_firebase_config_v1';
+  let fbAuth = null;
+  let fbDb = null;
+  let fbUser = null;
+  let fbReady = false;
+
+  function getSavedFirebaseConfig() {
+    if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey) return DEFAULT_FIREBASE_CONFIG;
+    try {
+      const raw = localStorage.getItem(FB_CFG_KEY);
+      if (!raw) return null;
+      const cfg = JSON.parse(raw);
+      return cfg && cfg.apiKey && cfg.projectId ? cfg : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function initFirebaseIfConfigured() {
+    if (fbReady || typeof firebase === 'undefined') return;
+    const cfg = getSavedFirebaseConfig();
+    if (!cfg) return;
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      fbAuth = firebase.auth();
+      fbDb = firebase.firestore();
+      fbReady = true;
+      fbAuth.onAuthStateChanged(async user => {
+        fbUser = user || null;
+        if (fbUser && fbDb) {
+          try {
+            const snap = await fbDb.collection('users').doc(fbUser.uid).get();
+            if (snap.exists && Array.isArray(snap.data().subjects) && snap.data().subjects.length) {
+              localStorage.setItem(SYLLABUS_KEY, JSON.stringify(snap.data().subjects));
+            } else {
+              const local = loadData();
+              if (local.length) {
+                await fbDb.collection('users').doc(fbUser.uid).set({ subjects: local, updatedAt: Date.now() }, { merge: true });
+              }
+            }
+          } catch {}
+        }
+        render();
+      });
+    } catch (e) {
+      console.warn('Firebase init failed:', e);
+    }
+  }
+
+  function openAuthSetupModal() {
+    const existing = getSavedFirebaseConfig() || {};
+    const old = document.getElementById('sf-auth-overlay');
+    if (old) old.remove();
+    const ov = document.createElement('div');
+    ov.id = 'sf-auth-overlay';
+    ov.className = 'sf-modal-overlay';
+    ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    ov.innerHTML = `
+      <div class="sf-modal" style="max-width:440px;padding:24px 20px;">
+        <div class="sf-modal-head">
+          <h3 style="display:flex;align-items:center;gap:8px;">🔐 Google Sign-In &amp; Cloud Sync</h3>
+          <button class="sf-btn" id="sf-auth-close" style="padding:4px 10px;">✕</button>
+        </div>
+        <p style="font-size:0.82rem;color:#94a3b8;line-height:1.5;margin:0 0 14px;">
+          Apne Firebase project ka config paste karein (Firebase Console → Project Settings → Web App). Google Sign-In aur Firestore enable karne ke baad har device par data sync hoga.
+        </p>
+        <form id="sf-fb-form" style="display:flex;flex-direction:column;gap:10px;">
+          <input class="sf-input" id="sf-fb-apiKey" placeholder="apiKey" value="${esc(existing.apiKey || '')}" required />
+          <input class="sf-input" id="sf-fb-authDomain" placeholder="authDomain (e.g. app.firebaseapp.com)" value="${esc(existing.authDomain || '')}" required />
+          <input class="sf-input" id="sf-fb-projectId" placeholder="projectId" value="${esc(existing.projectId || '')}" required />
+          <input class="sf-input" id="sf-fb-appId" placeholder="appId (optional)" value="${esc(existing.appId || '')}" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+            <button type="button" class="sf-btn" id="sf-fb-clear">Remove Config</button>
+            <button type="submit" class="sf-btn sf-btn-primary">Save &amp; Connect</button>
+          </div>
+        </form>
+      </div>
+    `;
+    document.body.appendChild(ov);
+    document.getElementById('sf-auth-close').onclick = () => ov.remove();
+    document.getElementById('sf-fb-clear').onclick = () => {
+      localStorage.removeItem(FB_CFG_KEY);
+      ov.remove();
+      location.reload();
+    };
+    document.getElementById('sf-fb-form').onsubmit = e => {
+      e.preventDefault();
+      const cfg = {
+        apiKey: document.getElementById('sf-fb-apiKey').value.trim(),
+        authDomain: document.getElementById('sf-fb-authDomain').value.trim(),
+        projectId: document.getElementById('sf-fb-projectId').value.trim(),
+        appId: document.getElementById('sf-fb-appId').value.trim()
+      };
+      localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg));
+      ov.remove();
+      initFirebaseIfConfigured();
+      if (fbAuth) window.__sfGoogleSignIn();
+    };
+  }
+
+  window.__sfGoogleSignIn = async () => {
+    menuOpen = false;
+    initFirebaseIfConfigured();
+    if (!fbAuth) {
+      openAuthSetupModal();
+      return;
+    }
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      await fbAuth.signInWithPopup(provider);
+    } catch (err) {
+      openConfirmDialog({
+        icon: '⚠️',
+        title: 'Google Sign-In Failed',
+        message: esc(err && err.message ? err.message : 'Check your Firebase Auth settings and authorized domains.'),
+        confirmLabel: 'OK',
+        onConfirm: () => {}
+      });
+    }
+  };
+
+  window.__sfGoogleSignOut = async () => {
+    menuOpen = false;
+    if (fbAuth) {
+      try { await fbAuth.signOut(); } catch {}
+    }
+    fbUser = null;
+    render();
+  };
+
+  window.__sfOpenAuthSetup = () => {
+    menuOpen = false;
+    openAuthSetupModal();
+  };
+
+  function authPillHtml() {
+    if (fbUser) {
+      const firstName = (fbUser.displayName || fbUser.email || 'User').split(' ')[0];
+      return `
+        <button class="sf-auth-pill" onclick="window.__sfGoogleSignOut()" title="Signed in as ${esc(fbUser.email || firstName)} — Click to Sign Out">
+          ${fbUser.photoURL ? `<img src="${esc(fbUser.photoURL)}" alt="" />` : `<span>${esc(firstName[0].toUpperCase())}</span>`}
+          <span>${esc(firstName)}</span>
+        </button>
+      `;
+    }
+    return `
+      <button class="sf-auth-pill" onclick="window.__sfGoogleSignIn()" title="Sign in with Google">
+        <svg width="14" height="14" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg>
+        <span>Sign in</span>
+      </button>
+    `;
   }
 
   function openConfirmDialog({ icon = '🗑', title = 'Are you sure?', message = '', confirmLabel = 'Confirm', onConfirm }) {
@@ -759,6 +922,15 @@ Unit 2: Fourier & Laplace Transforms
       padding: 14px 16px; margin-bottom: 10px;
     }
     .sf-global-meta { font-size: 0.75rem; color: #94a3b8; margin-bottom: 5px; }
+    .sf-auth-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #141923; border: 1px solid #283044; color: #f8fafc;
+      padding: 6px 11px; border-radius: 999px; font-size: 0.78rem;
+      font-weight: 600; cursor: pointer; font-family: inherit;
+      white-space: nowrap; flex-shrink: 0; transition: 0.15s ease;
+    }
+    .sf-auth-pill:hover { background: #1c2333; border-color: #3a4561; }
+    .sf-auth-pill img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
 
     /* ===== SUBJECT DETAIL SCREEN (EXACT SCREENSHOT STYLE) ===== */
     .sf-det-container { max-width: 920px; margin: 0 auto; }
@@ -1291,6 +1463,7 @@ Unit 2: Fourier & Laplace Transforms
             </div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+            ${authPillHtml()}
             <button class="sf-btn sf-btn-primary" id="sf-nav-upload" style="padding:8px 13px;font-size:0.82rem;white-space:nowrap;">+ Upload</button>
             <div class="sf-menu-wrap">
               <button class="sf-dots-btn" id="sf-home-dots-btn" title="Menu" aria-label="Menu">
@@ -1308,6 +1481,7 @@ Unit 2: Fourier & Laplace Transforms
                     <input type="file" id="sf-hm-import" accept=".json" hidden />
                   </label>
                   <button class="sf-menu-item" id="sf-hm-export"><span>💾 Export JSON</span></button>
+                  <button class="sf-menu-item" onclick="window.__sfOpenAuthSetup()"><span>🔐 Google Sync Setup</span></button>
                   ${totalSubs > 0 ? `<div class="sf-menu-sep"></div><button class="sf-menu-item danger" id="sf-hm-clear"><span>🗑 Clear All Data</span></button>` : ''}
                 </div>
               ` : ''}
@@ -1935,6 +2109,7 @@ Unit 2: Fourier & Laplace Transforms
             </div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+            ${authPillHtml()}
             <button class="sf-btn sf-btn-primary" id="sf-add-more-btn" style="padding:8px 13px;font-size:0.82rem;white-space:nowrap;">+ Upload</button>
             <div class="sf-menu-wrap">
               <button class="sf-dots-btn" id="sf-dots-btn" title="More options" aria-label="Menu">
@@ -1958,6 +2133,7 @@ Unit 2: Fourier & Laplace Transforms
                     <input type="file" id="sf-import-input" accept=".json" hidden />
                   </label>
                   <button class="sf-menu-item" id="sf-export-btn"><span>💾 Export JSON</span></button>
+                  <button class="sf-menu-item" onclick="window.__sfOpenAuthSetup()"><span>🔐 Google Sync Setup</span></button>
                   <div class="sf-menu-sep"></div>
                   <button class="sf-menu-item danger" id="sf-clear-btn"><span>🗑 Clear All Data</span></button>
                 </div>
@@ -2847,5 +3023,6 @@ Unit 2: Fourier & Laplace Transforms
     render();
   };
 
+  initFirebaseIfConfigured();
   render();
 })();
