@@ -302,13 +302,13 @@ Unit 2: Fourier & Laplace Transforms
     ov.className = 'sf-modal-overlay';
     ov.onclick = e => { if (e.target === ov) ov.remove(); };
     ov.innerHTML = `
-      <div class="sf-modal" style="max-width:370px;text-align:center;padding:26px 22px;">
-        <div style="width:52px;height:52px;border-radius:16px;background:rgba(220,38,38,0.14);border:1px solid rgba(220,38,38,0.38);display:grid;place-items:center;font-size:1.5rem;margin:0 auto 14px;">${icon}</div>
-        <h3 style="margin:0 0 8px;font-size:1.15rem;font-weight:700;">${esc(title)}</h3>
-        <p style="margin:0 0 22px;font-size:0.86rem;color:#94a3b8;line-height:1.5;">${message}</p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <button class="sf-btn" id="sf-dlg-cancel" style="padding:10px;">Cancel</button>
-          <button class="sf-btn sf-btn-primary" id="sf-dlg-ok" style="padding:10px;">${esc(confirmLabel)}</button>
+      <div class="sf-modal" style="max-width:295px;width:88%;text-align:center;padding:18px 16px;border-radius:16px;">
+        <div style="width:42px;height:42px;border-radius:12px;background:rgba(220,38,38,0.14);border:1px solid rgba(220,38,38,0.38);display:grid;place-items:center;font-size:1.2rem;margin:0 auto 10px;">${icon}</div>
+        <h3 style="margin:0 0 6px;font-size:1.02rem;font-weight:700;">${esc(title)}</h3>
+        <p style="margin:0 0 16px;font-size:0.78rem;color:#94a3b8;line-height:1.45;">${message}</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="sf-btn" id="sf-dlg-cancel" style="padding:8px;font-size:0.8rem;">Cancel</button>
+          <button class="sf-btn sf-btn-primary" id="sf-dlg-ok" style="padding:8px;font-size:0.8rem;">${esc(confirmLabel)}</button>
         </div>
       </div>
     `;
@@ -2904,15 +2904,15 @@ Unit 2: Fourier & Laplace Transforms
       overlayConfirm.className = 'sf-modal-overlay';
       overlayConfirm.onclick = e => { if (e.target === overlayConfirm) { modalState = null; renderModal(); } };
       overlayConfirm.innerHTML = `
-        <div class="sf-modal" style="max-width:360px;text-align:center;padding:24px 20px;">
-          <div style="width:48px;height:48px;border-radius:14px;background:rgba(220,38,38,0.14);border:1px solid rgba(220,38,38,0.35);display:grid;place-items:center;font-size:1.4rem;margin:0 auto 14px;">🗑</div>
-          <h3 style="margin:0 0 8px;font-size:1.12rem;">Delete Video V${modalState.vi + 1}?</h3>
-          <p style="margin:0 0 20px;font-size:0.86rem;color:#94a3b8;line-height:1.5;">
+        <div class="sf-modal" style="max-width:295px;width:88%;text-align:center;padding:18px 16px;border-radius:16px;">
+          <div style="width:42px;height:42px;border-radius:12px;background:rgba(220,38,38,0.14);border:1px solid rgba(220,38,38,0.35);display:grid;place-items:center;font-size:1.2rem;margin:0 auto 10px;">🗑</div>
+          <h3 style="margin:0 0 6px;font-size:1.02rem;">Delete Video V${modalState.vi + 1}?</h3>
+          <p style="margin:0 0 16px;font-size:0.78rem;color:#94a3b8;line-height:1.45;">
             Ye video link <b style="color:#e2e8f0;">${esc(topic.title)}</b> se remove ho jayega.
           </p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <button class="sf-btn" id="sf-cancel-del-yt" style="padding:10px;">Cancel</button>
-            <button class="sf-btn sf-btn-primary" id="sf-confirm-del-yt" style="padding:10px;">Delete Video</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="sf-btn" id="sf-cancel-del-yt" style="padding:8px;font-size:0.8rem;">Cancel</button>
+            <button class="sf-btn sf-btn-primary" id="sf-confirm-del-yt" style="padding:8px;font-size:0.8rem;">Delete Video</button>
           </div>
         </div>
       `;
