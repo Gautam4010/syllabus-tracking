@@ -264,6 +264,24 @@ Unit 2: Fourier & Laplace Transforms
     };
   };
 
+  function authMenuItemHtml() {
+    if (fbUser) {
+      const name = fbUser.displayName || fbUser.email || 'User';
+      return `
+        <button class="sf-menu-item" onclick="window.__sfOpenProfileModal()">
+          <span>👤 ${esc(name.split(' ')[0])} (Profile)</span>
+        </button>
+        <div class="sf-menu-sep"></div>
+      `;
+    }
+    return `
+      <button class="sf-menu-item" onclick="window.__sfOpenLoginModal()">
+        <span>🔐 Login with Google</span>
+      </button>
+      <div class="sf-menu-sep"></div>
+    `;
+  }
+
   function authPillHtml() {
     if (fbUser) {
       const name = fbUser.displayName || fbUser.email || 'User';
@@ -277,11 +295,7 @@ Unit 2: Fourier & Laplace Transforms
         </button>
       `;
     }
-    return `
-      <button class="sf-auth-pill" onclick="window.__sfOpenLoginModal()" title="Login with Google">
-        <span>Login</span>
-      </button>
-    `;
+    return '';
   }
 
   function openConfirmDialog({ icon = '🗑', title = 'Are you sure?', message = '', confirmLabel = 'Confirm', onConfirm }) {
@@ -1566,6 +1580,7 @@ Unit 2: Fourier & Laplace Transforms
               </button>
               ${menuOpen ? `
                 <div class="sf-dropdown">
+                  ${authMenuItemHtml()}
                   ${totalSubs > 0 ? `<button class="sf-menu-item" id="sf-hm-subjects"><span>🎓 My Subjects</span><span class="sf-menu-badge">${totalSubs}</span></button>` : ''}
                   <button class="sf-menu-item" id="sf-hm-upload"><span>📤 Upload Syllabus</span></button>
                   <button class="sf-menu-item" id="sf-hm-doubts"><span>❓ All Doubts</span><span class="sf-menu-badge">${openDoubtsTotal}</span></button>
@@ -2212,6 +2227,7 @@ Unit 2: Fourier & Laplace Transforms
               </button>
               ${menuOpen ? `
                 <div class="sf-dropdown" id="sf-dropdown">
+                  ${authMenuItemHtml()}
                   <button class="sf-menu-item" id="sf-m-home"><span>🏠 Home</span></button>
                   <button class="sf-menu-item" id="sf-m-search"><span>🔍 Search Topics</span></button>
                   <button class="sf-menu-item" id="sf-m-doubts">
