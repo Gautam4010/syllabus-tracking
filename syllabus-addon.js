@@ -535,7 +535,11 @@ Unit 2: Fourier & Laplace Transforms
     .bh-sem-pill.active { background: #dc2626; border-color: #dc2626; color: #fff; }
     @media (max-width: 860px) {
       .bh-hero-card { grid-template-columns: 1fr; padding: 24px 20px; gap: 22px; }
-      .bh-logo-sub, .bh-nav-mid { display: none; }
+      .bh-logo-sub { display: none; }
+      .bh-nav { flex-wrap: wrap; gap: 12px; }
+      .bh-nav-mid { order: 3; width: 100%; display: flex; gap: 8px; align-items: center; }
+      .bh-nav-mid .sf-det-select { flex: 1; border-radius: 999px; padding: 9px 14px; background: #141923; border-color: #262e3d; }
+      .bh-nav-mid .bh-seg { flex-shrink: 0; }
       .bh-hero-btns .bh-btn-red, .bh-hero-btns .bh-btn-dark { width: 100%; text-align: center; }
     }
 
