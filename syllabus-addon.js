@@ -321,11 +321,22 @@ Unit 2: Fourier & Laplace Transforms
     }
     .sf-cta-ghost:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.28); }
     .sf-hero-stats {
-      display: flex; gap: 24px; margin-top: 28px; flex-wrap: wrap;
-      padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.08);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.08);
     }
-    .sf-hero-stat strong { display: block; font-size: 1.35rem; font-weight: 800; color: #fff; }
-    .sf-hero-stat span { font-size: 0.78rem; color: #94a3b8; }
+    .sf-hero-stat {
+      background: rgba(20,25,35,0.72);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .sf-hero-stat strong { display: block; font-size: 1.25rem; font-weight: 800; color: #fff; line-height: 1.2; }
+    .sf-hero-stat span { display: block; font-size: 0.72rem; color: #94a3b8; margin-top: 4px; line-height: 1.25; }
 
     .sf-mockup-stage { position: relative; padding: 12px 0; }
     .sf-mockup-card {
@@ -420,7 +431,9 @@ Unit 2: Fourier & Laplace Transforms
     }
 
     @media (max-width: 860px) {
-      .sf-hero { grid-template-columns: 1fr; padding-top: 10px; gap: 36px; }
+      .sf-hero { grid-template-columns: 1fr; padding-top: 10px; gap: 32px; }
+      .sf-hero-ctas { flex-direction: column; align-items: stretch; }
+      .sf-hero-ctas .sf-cta-main, .sf-hero-ctas .sf-cta-ghost { width: 100%; text-align: center; }
       .sf-features-grid, .sf-steps-grid { grid-template-columns: 1fr; }
       .sf-float-chip { position: static; display: inline-block; margin-top: 10px; margin-right: 8px; }
     }
