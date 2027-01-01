@@ -36,21 +36,13 @@ Unit 2: Fourier & Laplace Transforms
 
   function saveData(data) {
     localStorage.setItem(SYLLABUS_KEY, JSON.stringify(data));
-    // Auto-sync to Cloud Firestore when signed in with Google
-    if (fbUser && fbDb) {
-      fbDb.collection('users').doc(fbUser.uid).set({
-        subjects: data,
-        updatedAt: Date.now()
-      }, { merge: true }).catch(() => {});
-    }
   }
 
-  // ===== GOOGLE AUTHENTICATION & FIREBASE CLOUD SYNC =====
-  // Paste your Firebase config below OR configure directly via Menu -> Google Auth Setup
+  // ===== GOOGLE AUTHENTICATION (AUTH ONLY — NO FIRESTORE DATA) =====
+  // Paste your Firebase config below OR configure directly via Menu -> Google Sign-In Setup
   const DEFAULT_FIREBASE_CONFIG = null;
   const FB_CFG_KEY = 'sf_firebase_config_v1';
   let fbAuth = null;
-  let fbDb = null;
   let fbUser = null;
   let fbReady = false;
 
@@ -73,23 +65,9 @@ Unit 2: Fourier & Laplace Transforms
     try {
       if (!firebase.apps.length) firebase.initializeApp(cfg);
       fbAuth = firebase.auth();
-      fbDb = firebase.firestore();
       fbReady = true;
-      fbAuth.onAuthStateChanged(async user => {
+      fbAuth.onAuthStateChanged(user => {
         fbUser = user || null;
-        if (fbUser && fbDb) {
-          try {
-            const snap = await fbDb.collection('users').doc(fbUser.uid).get();
-            if (snap.exists && Array.isArray(snap.data().subjects) && snap.data().subjects.length) {
-              localStorage.setItem(SYLLABUS_KEY, JSON.stringify(snap.data().subjects));
-            } else {
-              const local = loadData();
-              if (local.length) {
-                await fbDb.collection('users').doc(fbUser.uid).set({ subjects: local, updatedAt: Date.now() }, { merge: true });
-              }
-            }
-          } catch {}
-        }
         render();
       });
     } catch (e) {
@@ -108,11 +86,11 @@ Unit 2: Fourier & Laplace Transforms
     ov.innerHTML = `
       <div class="sf-modal" style="max-width:440px;padding:24px 20px;">
         <div class="sf-modal-head">
-          <h3 style="display:flex;align-items:center;gap:8px;">🔐 Google Sign-In &amp; Cloud Sync</h3>
+          <h3 style="display:flex;align-items:center;gap:8px;">🔐 Google Sign-In Setup</h3>
           <button class="sf-btn" id="sf-auth-close" style="padding:4px 10px;">✕</button>
         </div>
         <p style="font-size:0.82rem;color:#94a3b8;line-height:1.5;margin:0 0 14px;">
-          Apne Firebase project ka config paste karein (Firebase Console → Project Settings → Web App). Google Sign-In aur Firestore enable karne ke baad har device par data sync hoga.
+          Apne Firebase project ka config paste karein (Firebase Console → Project Settings → Web App). Firebase sirf <b>Google Authentication</b> ke liye use hoga — aapka syllabus data browser ke <code>localStorage</code> mein private rahega.
         </p>
         <form id="sf-fb-form" style="display:flex;flex-direction:column;gap:10px;">
           <input class="sf-input" id="sf-fb-apiKey" placeholder="apiKey" value="${esc(existing.apiKey || '')}" required />
