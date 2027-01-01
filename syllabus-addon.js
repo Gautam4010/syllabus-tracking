@@ -1064,8 +1064,7 @@ Unit 2: Fourier & Laplace Transforms
               ${totalSubs > 0
                 ? `<button class="bh-btn-red" id="sf-hero-open">Continue Studying →</button>
                    <button class="bh-btn-dark" id="sf-hero-upload">Upload Syllabus</button>`
-                : `<button class="bh-btn-red" id="sf-hero-upload">Upload Syllabus →</button>
-                   <button class="bh-btn-dark" id="sf-hero-demo">Try Live Demo</button>`
+                : `<button class="bh-btn-red" id="sf-hero-upload">Upload Syllabus →</button>`
               }
             </div>
           </div>
