@@ -270,67 +270,212 @@ Unit 2: Fourier & Laplace Transforms
     return { text: allLines.join('\n'), pages: pdf.numPages };
   }
 
+  function splitTopicsRespectingParens(str) {
+    const parts = [];
+    let current = '';
+    let depth = 0;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === '(' || ch === '[') depth++;
+      else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+      if ((ch === ',' || ch === ';' || ch === '•') && depth === 0) {
+        const piece = current.trim().replace(/^and\s+/i, '').replace(/\.$/, '').trim();
+        if (piece.length > 2) parts.push(piece);
+        current = '';
+      } else {
+        current += ch;
+      }
+    }
+    const last = current.trim().replace(/^and\s+/i, '').replace(/\.$/, '').trim();
+    if (last.length > 2) parts.push(last);
+    return parts;
+  }
+
+  function isNoiseLine(line) {
+    return (
+      /^(syllabus|contents|course\s+outcomes?|course\s+objectives?|text\s*books?|reference\s*books?|suggested\s+readings?|evaluation\s+scheme|marking\s+scheme|prerequisites?|credits?|hours?|lectures?)\s*[:\-]?$/i.test(line) ||
+      /^page\s+\d+(\s+of\s+\d+)?$/i.test(line) ||
+      /^[\-_=*•\s:.,;]+$/.test(line)
+    );
+  }
+
+  function isAllCapsHeading(line) {
+    if (line.length < 4 || line.length > 80) return false;
+    const letters = line.replace(/[^A-Za-z]/g, '');
+    if (letters.length < 4) return false;
+    return letters === letters.toUpperCase() && !/^(UNIT|MODULE|CHAPTER)\b/i.test(line);
+  }
+
+  function parseUnitHeader(line) {
+    // Matches: "Unit 1", "Unit - I", "Module 2: Foo", "UNIT-1: Bar", "Module 1 - Baz", "## Foo"
+    if (/^##\s+/.test(line)) {
+      return { title: line.replace(/^##\s+/, '').trim() };
+    }
+    const m = line.match(/^(?:unit|module|chapter|section)\s*[-:.\s]*([0-9]{1,2}|[IVX]{1,4})?\s*[-:.–—]?\s*(.*)$/i);
+    if (!m) return null;
+    const rest = (m[2] || '').replace(/^[-:.–—\s]+/, '').trim();
+    // Avoid treating just a bare number as a unit title
+    if (/^\d+$/.test(rest)) return { title: '' };
+    return { title: rest };
+  }
+
+  function shouldMergeLines(prev, next) {
+    if (!prev || !next) return false;
+    if (/[,;:\-–—]$/.test(prev)) return true;
+    if (/\b(and|or|of|the|to|in|for|with|by|from|on|at|as|its|their|between|into|using)$/i.test(prev)) return true;
+    if (/^[a-z(]/.test(next)) return true;
+    // Unclosed parenthesis
+    const opens = (prev.match(/\(/g) || []).length;
+    const closes = (prev.match(/\)/g) || []).length;
+    if (opens > closes) return true;
+    return false;
+  }
+
   function parseSyllabus(text) {
-    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const rawLines = text
+      .split(/\r?\n/)
+      .map(l => l.replace(/\s+/g, ' ').trim())
+      .filter(l => l && !isNoiseLine(l));
+
     const subjects = [];
     let currentSub = null;
     let currentUnit = null;
+    let pendingUnitTitle = false;
+    let pendingCode = null;
 
-    for (const line of lines) {
-      const codeMatch = line.match(/^([A-Z]{2,5}[-\s]?\d{3}[A-Z]?)\s*[:\-]?\s+(.+)$/);
-      const isSub =
-        /^(subject|course|paper)\s*[:\-]/i.test(line) ||
-        /^#\s+/.test(line) ||
-        Boolean(codeMatch && line.length < 90);
-      const isUnit =
-        /^(unit|module|chapter)\s*[\dIVX]*\s*[:\-]?/i.test(line) ||
-        /^##\s+/.test(line);
+    // Collect raw topic lines per unit so wrapped lines can be merged before splitting on commas
+    const flushBuffer = (unit, buffer) => {
+      if (!unit || !buffer.length) return;
+      const merged = [];
+      for (const line of buffer) {
+        const clean = line.replace(/^[-*•●▪]\s+/, '').trim();
+        if (!clean) continue;
+        if (merged.length && shouldMergeLines(merged[merged.length - 1], clean)) {
+          merged[merged.length - 1] = merged[merged.length - 1].replace(/\s+$/, '') + ' ' + clean;
+        } else {
+          merged.push(clean);
+        }
+      }
+      for (const block of merged) {
+        // Strip leading "Subheading:" inside a block only if it's very long after colon
+        const colonIdx = block.indexOf(':');
+        if (colonIdx > 0 && colonIdx < 50 && block.length - colonIdx > 25) {
+          const head = block.slice(0, colonIdx).trim();
+          const tail = block.slice(colonIdx + 1).trim();
+          const subTopics = splitTopicsRespectingParens(tail);
+          if (subTopics.length > 1) {
+            unit.topics.push(...subTopics.map(makeTopic));
+            continue;
+          }
+          if (head && tail) {
+            unit.topics.push(makeTopic(`${head}: ${tail}`));
+            continue;
+          }
+        }
+        const split = splitTopicsRespectingParens(block);
+        if (split.length > 1) {
+          unit.topics.push(...split.map(makeTopic));
+        } else if (block.length > 2) {
+          unit.topics.push(makeTopic(block.replace(/\.$/, '').trim()));
+        }
+      }
+      buffer.length = 0;
+    };
 
-      if (isSub && !isUnit) {
-        let code = `SUB-${subjects.length + 1}`;
+    const makeTopic = title => ({
+      title,
+      done: false,
+      yt: [],
+      bookmarked: false,
+      doubts: [],
+      questions: []
+    });
+
+    let topicBuffer = [];
+
+    for (let i = 0; i < rawLines.length; i++) {
+      const line = rawLines[i];
+
+      // Check standalone course code like "MA-301"
+      const soloCode = line.match(/^([A-Z]{2,5}[-\s]?\d{3}[A-Z]?)$/);
+      if (soloCode) {
+        pendingCode = soloCode[1].replace(/\s+/, '-');
+        continue;
+      }
+
+      // Check course code + title on same line like "MA-301 Probability & Statistics"
+      const codeMatch = line.match(/^([A-Z]{2,5}[-\s]?\d{3}[A-Z]?)\s*[:\-–—]?\s+(.+)$/);
+      const isExplicitSub = /^(subject|course|paper)\s*[:\-]/i.test(line) || /^#\s+/.test(line);
+      const isCapsSub = isAllCapsHeading(line) && (!currentSub || !currentUnit || pendingCode);
+
+      if (isExplicitSub || (codeMatch && line.length < 95) || isCapsSub) {
+        flushBuffer(currentUnit, topicBuffer);
+        let code = pendingCode || `SUB-${subjects.length + 1}`;
         let name = line;
         if (codeMatch) {
           code = codeMatch[1].replace(/\s+/, '-');
           name = codeMatch[2].trim();
-        } else {
+        } else if (isExplicitSub) {
           name = line.replace(/^(subject|course|paper)\s*[:\-]\s*/i, '').replace(/^#\s+/, '').trim();
         }
+        pendingCode = null;
+        pendingUnitTitle = false;
         currentSub = { code, name: name || 'Subject', units: [] };
         subjects.push(currentSub);
         currentUnit = null;
-      } else if (isUnit) {
-        if (!currentSub) {
-          currentSub = { code: `SUB-${subjects.length + 1}`, name: 'My Syllabus', units: [] };
-          subjects.push(currentSub);
-        }
-        const unitName = line
-          .replace(/^##\s+/, '')
-          .replace(/^(unit|module|chapter)\s*[\dIVX]*\s*[:\-]?\s*/i, '')
-          .trim() || line;
-        currentUnit = { title: unitName, topics: [], open: true };
-        currentSub.units.push(currentUnit);
-      } else {
-        const topicTitle = line.replace(/^[-*•●▪]\s+/, '').replace(/^\d+[\.\)]\s+/, '').trim();
-        if (!topicTitle || topicTitle.length < 2) continue;
-        if (!currentSub) {
-          currentSub = { code: `SUB-${subjects.length + 1}`, name: 'My Syllabus', units: [] };
-          subjects.push(currentSub);
-        }
-        if (!currentUnit) {
-          currentUnit = { title: 'Core Topics', topics: [], open: true };
-          currentSub.units.push(currentUnit);
-        }
-        currentUnit.topics.push({
-          title: topicTitle,
-          done: false,
-          yt: [],
-          bookmarked: false,
-          doubts: [],
-          questions: []
-        });
+        continue;
       }
+
+      // Check Unit / Module header
+      const unitInfo = parseUnitHeader(line);
+      if (unitInfo) {
+        flushBuffer(currentUnit, topicBuffer);
+        if (!currentSub) {
+          currentSub = { code: pendingCode || `SUB-${subjects.length + 1}`, name: 'My Syllabus', units: [] };
+          subjects.push(currentSub);
+          pendingCode = null;
+        }
+        if (unitInfo.title) {
+          currentUnit = { title: unitInfo.title.replace(/:$/, '').trim(), topics: [], open: true };
+          pendingUnitTitle = false;
+        } else {
+          // Wait for next line to become the unit title
+          currentUnit = { title: `Unit ${currentSub.units.length + 1}`, topics: [], open: true };
+          pendingUnitTitle = true;
+        }
+        currentSub.units.push(currentUnit);
+        continue;
+      }
+
+      // If previous line was just "Module 1" / "Unit 1", use this line as its title!
+      if (pendingUnitTitle && currentUnit) {
+        currentUnit.title = line.replace(/^[-:.–—\s]+/, '').replace(/:$/, '').trim() || currentUnit.title;
+        pendingUnitTitle = false;
+        continue;
+      }
+
+      // Skip stray pure numbers or short header artifacts
+      if (/^\d{1,2}$/.test(line)) continue;
+
+      if (!currentSub) {
+        currentSub = { code: pendingCode || `SUB-${subjects.length + 1}`, name: 'My Syllabus', units: [] };
+        subjects.push(currentSub);
+        pendingCode = null;
+      }
+      if (!currentUnit) {
+        currentUnit = { title: 'Unit 1', topics: [], open: true };
+        currentSub.units.push(currentUnit);
+      }
+
+      topicBuffer.push(line);
     }
-    return subjects;
+
+    flushBuffer(currentUnit, topicBuffer);
+    // Drop any empty units
+    for (const sub of subjects) {
+      sub.units = sub.units.filter(u => u.topics.length > 0);
+    }
+    return subjects.filter(s => s.units.length > 0);
   }
 
   function normalizeTopic(t) {
