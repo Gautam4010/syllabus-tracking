@@ -40,7 +40,15 @@ Unit 2: Fourier & Laplace Transforms
 
   // ===== GOOGLE AUTHENTICATION (AUTH ONLY — NO FIRESTORE DATA) =====
   // Paste your Firebase config below OR configure directly via Menu -> Google Sign-In Setup
-  const DEFAULT_FIREBASE_CONFIG = null;
+  const DEFAULT_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCOa0S7a7WrTT3xYJqfSUBbz9NZzxQZ34w",
+    authDomain: "syllabus-tracking-cc474.firebaseapp.com",
+    projectId: "syllabus-tracking-cc474",
+    storageBucket: "syllabus-tracking-cc474.firebasestorage.app",
+    messagingSenderId: "1076431033213",
+    appId: "1:1076431033213:web:dbe670b82692830015f214",
+    measurementId: "G-7HSES2N6PK"
+  };
   const FB_CFG_KEY = 'sf_firebase_config_v1';
   let fbAuth = null;
   let fbUser = null;
