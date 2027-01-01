@@ -1,0 +1,7 @@
+# Capacitor Android build artifacts (keep repo lightweight)
+android-wrapper/node_modules/
+android-wrapper/android/
+android-wrapper/*.apk
+*.apk
+.DS_Store
+Thumbs.db
