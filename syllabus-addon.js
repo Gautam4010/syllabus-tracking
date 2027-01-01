@@ -169,11 +169,76 @@ Unit 2: Fourier & Laplace Transforms
     openAuthSetupModal();
   };
 
+  window.__sfOpenProfileModal = () => {
+    menuOpen = false;
+    if (!fbUser) { window.__sfGoogleSignIn(); return; }
+    const old = document.getElementById('sf-profile-overlay');
+    if (old) old.remove();
+    const data = loadData();
+    const allTopics = data.flatMap(s => s.units.flatMap(u => u.topics.map(normalizeTopic)));
+    const doneCount = allTopics.filter(t => t.done).length;
+    const ytCount = allTopics.reduce((a, t) => a + t.yt.length, 0);
+    const doubtCount = allTopics.reduce((a, t) => a + t.doubts.filter(d => !d.resolved).length, 0);
+    const name = fbUser.displayName || 'Student';
+    const email = fbUser.email || '';
+    const initial = (name[0] || 'U').toUpperCase();
+
+    const ov = document.createElement('div');
+    ov.id = 'sf-profile-overlay';
+    ov.className = 'sf-modal-overlay';
+    ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    ov.innerHTML = `
+      <div class="sf-modal" style="max-width:380px;text-align:center;padding:28px 22px;">
+        <div style="display:flex;justify-content:flex-end;margin:-12px -8px 0 0;">
+          <button class="sf-btn" id="sf-prof-close" style="padding:4px 10px;">✕</button>
+        </div>
+        ${fbUser.photoURL
+          ? `<img src="${esc(fbUser.photoURL)}" alt="" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #dc2626;margin:0 auto 12px;display:block;" />`
+          : `<div style="width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#e11d48);color:#fff;font-size:1.9rem;font-weight:800;display:grid;place-items:center;margin:0 auto 12px;">${esc(initial)}</div>`
+        }
+        <h3 style="margin:0 0 4px;font-size:1.2rem;font-weight:800;">${esc(name)}</h3>
+        <div style="font-size:0.84rem;color:#94a3b8;margin-bottom:10px;word-break:break-all;">${esc(email)}</div>
+        <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#6ee7b7;font-size:0.74rem;font-weight:700;margin-bottom:20px;">
+          <span style="width:6px;height:6px;border-radius:50%;background:#10b981;"></span>
+          Signed in with Google
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px;">
+          <div style="background:#0b0f17;border:1px solid #222a3a;border-radius:12px;padding:10px 6px;">
+            <strong style="display:block;font-size:1.05rem;color:#fff;">${data.length}</strong>
+            <span style="font-size:0.7rem;color:#94a3b8;">Subjects</span>
+          </div>
+          <div style="background:#0b0f17;border:1px solid #222a3a;border-radius:12px;padding:10px 6px;">
+            <strong style="display:block;font-size:1.05rem;color:#10b981;">${doneCount}/${allTopics.length}</strong>
+            <span style="font-size:0.7rem;color:#94a3b8;">Done</span>
+          </div>
+          <div style="background:#0b0f17;border:1px solid #222a3a;border-radius:12px;padding:10px 6px;">
+            <strong style="display:block;font-size:1.05rem;color:#f87171;">${ytCount}</strong>
+            <span style="font-size:0.7rem;color:#94a3b8;">Videos</span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="sf-btn" id="sf-prof-close2" style="padding:10px;">Close</button>
+          <button class="sf-btn sf-btn-primary" id="sf-prof-signout" style="padding:10px;">Sign Out</button>
+        </div>
+        ${doubtCount > 0 ? `<div style="font-size:0.75rem;color:#94a3b8;margin-top:12px;">${doubtCount} open doubt${doubtCount > 1 ? 's' : ''} pending</div>` : ''}
+      </div>
+    `;
+    document.body.appendChild(ov);
+    document.getElementById('sf-prof-close').onclick = () => ov.remove();
+    document.getElementById('sf-prof-close2').onclick = () => ov.remove();
+    document.getElementById('sf-prof-signout').onclick = () => {
+      ov.remove();
+      window.__sfGoogleSignOut();
+    };
+  };
+
   function authPillHtml() {
     if (fbUser) {
       const firstName = (fbUser.displayName || fbUser.email || 'User').split(' ')[0];
       return `
-        <button class="sf-auth-pill" onclick="window.__sfGoogleSignOut()" title="Signed in as ${esc(fbUser.email || firstName)} — Click to Sign Out">
+        <button class="sf-auth-pill" onclick="window.__sfOpenProfileModal()" title="View profile (${esc(fbUser.email || firstName)})">
           ${fbUser.photoURL ? `<img src="${esc(fbUser.photoURL)}" alt="" />` : `<span>${esc(firstName[0].toUpperCase())}</span>`}
           <span>${esc(firstName)}</span>
         </button>
