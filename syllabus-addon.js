@@ -702,10 +702,18 @@ Unit 2: Fourier & Laplace Transforms
       border-top: 1px dashed rgba(255,255,255,0.08);
     }
     .sf-yt-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+      display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px;
     }
-    .sf-yt-pills-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .sf-yt-pills-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; width: 100%; }
+    .sf-yt-watched-meta { font-size: 0.78rem; color: #94a3b8; font-weight: 600; margin-left: auto; white-space: nowrap; }
+    .sf-yt-bar-right { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+    .sf-yt-bar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    @media (min-width: 720px) {
+      .sf-yt-bar { flex-direction: row; align-items: center; justify-content: space-between; }
+      .sf-yt-pills-left, .sf-yt-bar-right { width: auto; }
+      .sf-yt-watched-meta { margin-left: 6px; }
+      .sf-yt-bar-right { justify-content: flex-end; }
+    }
     .sf-v-pill {
       background: #1a2030; color: #cbd5e1; border: 1px solid #2c354b;
       padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
@@ -2156,15 +2164,17 @@ Unit 2: Fourier & Laplace Transforms
                                       ${t.yt.map((v, i) => `
                                         <button class="sf-v-pill ${i === vIdx ? 'active' : ''} ${v.watched ? 'watched' : ''}" onclick="window.__sfSelectVideo('${tKey}', ${i})">V${i + 1}</button>
                                       `).join('')}
-                                      <span class="sf-yt-watched-meta">${watchedCount}/${t.yt.length} watched</span>
                                       <button class="sf-v-pill" onclick="window.__sfToggleAddYtForm('${tKey}')" title="Add another YouTube video">+ Add</button>
+                                      <span class="sf-yt-watched-meta">${watchedCount}/${t.yt.length} watched</span>
                                     </div>
                                     <div class="sf-yt-bar-right">
                                       <button class="sf-yt-mark-btn ${activeVid.watched ? 'done' : ''}" onclick="window.__sfToggleVideoWatched(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})">
                                         ${activeVid.watched ? '✓ Watched' : 'Mark Watched'}
                                       </button>
-                                      <a class="sf-yt-open-link" href="${esc(activeVid.url)}" target="_blank" rel="noopener">Open on YouTube ↗</a>
-                                      <button class="sf-btn sf-btn-danger" style="padding:3px 7px;font-size:0.72rem;" onclick="window.__sfDeleteInlineYt(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})" title="Remove video">✕</button>
+                                      <div class="sf-yt-bar-actions">
+                                        <a class="sf-yt-open-link" href="${esc(activeVid.url)}" target="_blank" rel="noopener">Open on YouTube ↗</a>
+                                        <button class="sf-btn sf-btn-danger" style="padding:4px 8px;font-size:0.74rem;" onclick="window.__sfDeleteInlineYt(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})" title="Remove video">✕</button>
+                                      </div>
                                     </div>
                                   </div>
 
@@ -2304,6 +2314,7 @@ Unit 2: Fourier & Laplace Transforms
     render();
   };
   window.__sfDeleteInlineYt = (si, ui, ti, vi) => {
+    if (!confirm(`Kya aap video V${vi + 1} ko delete karna chahte hain?`)) return;
     const d = loadData();
     const t = normalizeTopic(d[si].units[ui].topics[ti]);
     t.yt.splice(vi, 1);
