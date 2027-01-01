@@ -188,41 +188,41 @@ Unit 2: Fourier & Laplace Transforms
     ov.className = 'sf-modal-overlay';
     ov.onclick = e => { if (e.target === ov) ov.remove(); };
     ov.innerHTML = `
-      <div class="sf-modal" style="max-width:380px;text-align:center;padding:28px 22px;">
-        <div style="display:flex;justify-content:flex-end;margin:-12px -8px 0 0;">
-          <button class="sf-btn" id="sf-prof-close" style="padding:4px 10px;">✕</button>
+      <div class="sf-modal" style="max-width:310px;width:90%;text-align:center;padding:18px 16px;border-radius:18px;">
+        <div style="display:flex;justify-content:flex-end;margin:-6px -4px 0 0;">
+          <button class="sf-btn" id="sf-prof-close" style="padding:3px 8px;font-size:0.78rem;">✕</button>
         </div>
         ${fbUser.photoURL
-          ? `<img src="${esc(fbUser.photoURL)}" referrerpolicy="no-referrer" alt="${esc(initial)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #dc2626;margin:0 auto 12px;display:block;" /><div style="width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#e11d48);color:#fff;font-size:1.9rem;font-weight:800;display:none;place-items:center;margin:0 auto 12px;">${esc(initial)}</div>`
-          : `<div style="width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#e11d48);color:#fff;font-size:1.9rem;font-weight:800;display:grid;place-items:center;margin:0 auto 12px;">${esc(initial)}</div>`
+          ? `<img src="${esc(fbUser.photoURL)}" referrerpolicy="no-referrer" alt="${esc(initial)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2.5px solid #dc2626;margin:0 auto 10px;display:block;" /><div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#e11d48);color:#fff;font-size:1.5rem;font-weight:800;display:none;place-items:center;margin:0 auto 10px;">${esc(initial)}</div>`
+          : `<div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#e11d48);color:#fff;font-size:1.5rem;font-weight:800;display:grid;place-items:center;margin:0 auto 10px;">${esc(initial)}</div>`
         }
-        <h3 style="margin:0 0 4px;font-size:1.2rem;font-weight:800;">${esc(name)}</h3>
-        <div style="font-size:0.84rem;color:#94a3b8;margin-bottom:10px;word-break:break-all;">${esc(email)}</div>
-        <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#6ee7b7;font-size:0.74rem;font-weight:700;margin-bottom:20px;">
-          <span style="width:6px;height:6px;border-radius:50%;background:#10b981;"></span>
+        <h3 style="margin:0 0 2px;font-size:1.05rem;font-weight:800;">${esc(name)}</h3>
+        <div style="font-size:0.76rem;color:#94a3b8;margin-bottom:8px;word-break:break-all;">${esc(email)}</div>
+        <div style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#6ee7b7;font-size:0.7rem;font-weight:700;margin-bottom:14px;">
+          <span style="width:5px;height:5px;border-radius:50%;background:#10b981;"></span>
           Signed in with Google
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px;">
-          <div style="background:#0b0f17;border:1px solid #222a3a;border-radius:12px;padding:10px 6px;">
-            <strong style="display:block;font-size:1.05rem;color:#fff;">${data.length}</strong>
-            <span style="font-size:0.7rem;color:#94a3b8;">Subjects</span>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px;">
+          <div style="background:#0b0f17;border:1px solid #222a3a;border-radius:10px;padding:8px 4px;">
+            <strong style="display:block;font-size:0.95rem;color:#fff;">${data.length}</strong>
+            <span style="font-size:0.65rem;color:#94a3b8;">Subjects</span>
           </div>
-          <div style="background:#0b0f17;border:1px solid #222a3a;border-radius:12px;padding:10px 6px;">
-            <strong style="display:block;font-size:1.05rem;color:#10b981;">${doneCount}/${allTopics.length}</strong>
-            <span style="font-size:0.7rem;color:#94a3b8;">Done</span>
+          <div style="background:#0b0f17;border:1px solid #222a3a;border-radius:10px;padding:8px 4px;">
+            <strong style="display:block;font-size:0.95rem;color:#10b981;">${doneCount}/${allTopics.length}</strong>
+            <span style="font-size:0.65rem;color:#94a3b8;">Done</span>
           </div>
-          <div style="background:#0b0f17;border:1px solid #222a3a;border-radius:12px;padding:10px 6px;">
-            <strong style="display:block;font-size:1.05rem;color:#f87171;">${ytCount}</strong>
-            <span style="font-size:0.7rem;color:#94a3b8;">Videos</span>
+          <div style="background:#0b0f17;border:1px solid #222a3a;border-radius:10px;padding:8px 4px;">
+            <strong style="display:block;font-size:0.95rem;color:#f87171;">${ytCount}</strong>
+            <span style="font-size:0.65rem;color:#94a3b8;">Videos</span>
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <button class="sf-btn" id="sf-prof-close2" style="padding:10px;">Close</button>
-          <button class="sf-btn sf-btn-primary" id="sf-prof-signout" style="padding:10px;">Sign Out</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="sf-btn" id="sf-prof-close2" style="padding:8px;font-size:0.82rem;">Close</button>
+          <button class="sf-btn sf-btn-primary" id="sf-prof-signout" style="padding:8px;font-size:0.82rem;">Sign Out</button>
         </div>
-        ${doubtCount > 0 ? `<div style="font-size:0.75rem;color:#94a3b8;margin-top:12px;">${doubtCount} open doubt${doubtCount > 1 ? 's' : ''} pending</div>` : ''}
+        ${doubtCount > 0 ? `<div style="font-size:0.7rem;color:#94a3b8;margin-top:10px;">${doubtCount} open doubt${doubtCount > 1 ? 's' : ''} pending</div>` : ''}
       </div>
     `;
     document.body.appendChild(ov);
@@ -1511,6 +1511,11 @@ Unit 2: Fourier & Laplace Transforms
 
   function render() {
     const data = loadData();
+    // Gate Upload, Tracker, Doubts & Bookmarks behind Google Login
+    if (!fbUser && currentView !== 'home') {
+      currentView = 'home';
+      activeSubjectIndex = null;
+    }
     if (currentView === 'home') {
       renderHomePage(data);
     } else if (currentView === 'upload') {
@@ -1717,8 +1722,13 @@ Unit 2: Fourier & Laplace Transforms
       </div>
     `;
 
-    const goUpload = () => { menuOpen = false; currentView = 'upload'; activeSubjectIndex = null; render(); };
-    const goSubjects = () => { menuOpen = false; currentView = 'subjects'; activeSubjectIndex = null; render(); };
+    const requireLogin = () => {
+      menuOpen = false;
+      render();
+      window.__sfOpenLoginModal();
+    };
+    const goUpload = () => { if (!fbUser) return requireLogin(); menuOpen = false; currentView = 'upload'; activeSubjectIndex = null; render(); };
+    const goSubjects = () => { if (!fbUser) return requireLogin(); menuOpen = false; currentView = 'subjects'; activeSubjectIndex = null; render(); };
 
     document.getElementById('sf-nav-upload').onclick = goUpload;
     document.getElementById('sf-hero-upload').onclick = goUpload;
@@ -1756,9 +1766,9 @@ Unit 2: Fourier & Laplace Transforms
       const hmUp = document.getElementById('sf-hm-upload');
       if (hmUp) hmUp.onclick = goUpload;
       const hmD = document.getElementById('sf-hm-doubts');
-      if (hmD) hmD.onclick = () => { menuOpen = false; currentView = 'doubts'; render(); };
+      if (hmD) hmD.onclick = () => { if (!fbUser) return requireLogin(); menuOpen = false; currentView = 'doubts'; render(); };
       const hmB = document.getElementById('sf-hm-bookmarks');
-      if (hmB) hmB.onclick = () => { menuOpen = false; currentView = 'bookmarks'; render(); };
+      if (hmB) hmB.onclick = () => { if (!fbUser) return requireLogin(); menuOpen = false; currentView = 'bookmarks'; render(); };
       const hmImp = document.getElementById('sf-hm-import');
       if (hmImp) {
         hmImp.onchange = async e => {
