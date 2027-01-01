@@ -193,7 +193,7 @@ Unit 2: Fourier & Laplace Transforms
           <button class="sf-btn" id="sf-prof-close" style="padding:4px 10px;">✕</button>
         </div>
         ${fbUser.photoURL
-          ? `<img src="${esc(fbUser.photoURL)}" alt="" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #dc2626;margin:0 auto 12px;display:block;" />`
+          ? `<img src="${esc(fbUser.photoURL)}" referrerpolicy="no-referrer" alt="${esc(initial)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #dc2626;margin:0 auto 12px;display:block;" /><div style="width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#e11d48);color:#fff;font-size:1.9rem;font-weight:800;display:none;place-items:center;margin:0 auto 12px;">${esc(initial)}</div>`
           : `<div style="width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#e11d48);color:#fff;font-size:1.9rem;font-weight:800;display:grid;place-items:center;margin:0 auto 12px;">${esc(initial)}</div>`
         }
         <h3 style="margin:0 0 4px;font-size:1.2rem;font-weight:800;">${esc(name)}</h3>
@@ -234,20 +234,52 @@ Unit 2: Fourier & Laplace Transforms
     };
   };
 
+  window.__sfOpenLoginModal = () => {
+    menuOpen = false;
+    const old = document.getElementById('sf-login-overlay');
+    if (old) old.remove();
+    const ov = document.createElement('div');
+    ov.id = 'sf-login-overlay';
+    ov.className = 'sf-modal-overlay';
+    ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    ov.innerHTML = `
+      <div class="sf-modal" style="max-width:360px;text-align:center;padding:28px 22px;">
+        <div style="width:48px;height:48px;border-radius:14px;background:#dc2626;color:#fff;font-weight:800;font-size:1.15rem;display:grid;place-items:center;margin:0 auto 14px;">SF</div>
+        <h3 style="margin:0 0 6px;font-size:1.25rem;font-weight:800;">Welcome to SyllabusFlow</h3>
+        <p style="margin:0 0 22px;font-size:0.84rem;color:#94a3b8;line-height:1.5;">
+          Apne Google account se login karein. Aapka syllabus data browser mein hi private aur safe rahega.
+        </p>
+        <button id="sf-modal-google-btn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#0f172a;border:none;border-radius:12px;padding:12px 16px;font-size:0.92rem;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px;">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg>
+          <span>Continue with Google</span>
+        </button>
+        <button class="sf-btn" id="sf-login-cancel" style="width:100%;padding:10px;">Maybe Later</button>
+      </div>
+    `;
+    document.body.appendChild(ov);
+    document.getElementById('sf-login-cancel').onclick = () => ov.remove();
+    document.getElementById('sf-modal-google-btn').onclick = () => {
+      ov.remove();
+      window.__sfGoogleSignIn();
+    };
+  };
+
   function authPillHtml() {
     if (fbUser) {
-      const firstName = (fbUser.displayName || fbUser.email || 'User').split(' ')[0];
+      const name = fbUser.displayName || fbUser.email || 'User';
+      const initial = (name[0] || 'U').toUpperCase();
       return `
-        <button class="sf-auth-pill" onclick="window.__sfOpenProfileModal()" title="View profile (${esc(fbUser.email || firstName)})">
-          ${fbUser.photoURL ? `<img src="${esc(fbUser.photoURL)}" alt="" />` : `<span>${esc(firstName[0].toUpperCase())}</span>`}
-          <span>${esc(firstName)}</span>
+        <button class="sf-auth-avatar-btn" onclick="window.__sfOpenProfileModal()" title="${esc(name)}">
+          ${fbUser.photoURL
+            ? `<img src="${esc(fbUser.photoURL)}" referrerpolicy="no-referrer" alt="${esc(initial)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" /><span class="sf-avatar-fallback" style="display:none;">${esc(initial)}</span>`
+            : `<span class="sf-avatar-fallback">${esc(initial)}</span>`
+          }
         </button>
       `;
     }
     return `
-      <button class="sf-auth-pill" onclick="window.__sfGoogleSignIn()" title="Sign in with Google">
-        <svg width="14" height="14" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg>
-        <span>Sign in</span>
+      <button class="sf-auth-pill" onclick="window.__sfOpenLoginModal()" title="Login with Google">
+        <span>Login</span>
       </button>
     `;
   }
@@ -982,6 +1014,19 @@ Unit 2: Fourier & Laplace Transforms
     }
     .sf-auth-pill:hover { background: #1c2333; border-color: #3a4561; }
     .sf-auth-pill img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+    .sf-auth-avatar-btn {
+      width: 36px; height: 36px; border-radius: 50%; padding: 0;
+      border: 2px solid #dc2626; background: #141923;
+      cursor: pointer; overflow: hidden; flex-shrink: 0;
+      display: grid; place-items: center; transition: transform 0.15s ease;
+    }
+    .sf-auth-avatar-btn:hover { transform: scale(1.06); }
+    .sf-auth-avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sf-avatar-fallback {
+      width: 100%; height: 100%; display: grid; place-items: center;
+      background: linear-gradient(135deg, #dc2626, #e11d48);
+      color: #fff; font-size: 0.9rem; font-weight: 800;
+    }
 
     /* ===== SUBJECT DETAIL SCREEN (EXACT SCREENSHOT STYLE) ===== */
     .sf-det-container { max-width: 920px; margin: 0 auto; }
