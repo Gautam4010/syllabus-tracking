@@ -1,4 +1,4 @@
-const CACHE_NAME = 'btechhub-pwa-v5';
+const CACHE_NAME = 'btechhub-pwa-v6';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -34,7 +34,8 @@ self.addEventListener('fetch', (event) => {
 
   const isHtml =
     req.mode === 'navigate' ||
-    (req.headers.get('accept') || '').includes('text/html');
+    (req.headers.get('accept') || '').includes('text/html') ||
+    url.pathname.endsWith('.js');
 
   // NETWORK-FIRST for HTML so code updates (YouTube, Notes, PYQ) appear right away
   if (isHtml) {
