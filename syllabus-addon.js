@@ -437,7 +437,15 @@ Unit 2: Fourier & Laplace Transforms
 
   let currentView = 'home'; // 'home' | 'upload' | 'subjects' | 'detail'
   let activeSubjectIndex = null;
+  let selectedSemester = 'all'; // 'all' | 1..8
   let modalState = null; // { type: 'yt'|'doubt'|'bm', si, ui, ti }
+
+  function semOptionsHtml(selected) {
+    const sel = Number(selected) || 1;
+    return [1, 2, 3, 4, 5, 6, 7, 8]
+      .map(n => `<option value="${n}" ${n === sel ? 'selected' : ''}>Sem ${n}</option>`)
+      .join('');
+  }
 
   // Smart PDF line extractor (preserves lines by Y-coordinate)
   async function extractPdfText(arrayBuffer) {
@@ -954,9 +962,12 @@ Unit 2: Fourier & Laplace Transforms
             </div>
             <button type="button" class="sf-btn sf-btn-primary" id="sf-manual-add-unit" style="padding:6px 12px;font-size:0.8rem;">+ Add Unit</button>
           </div>
-          <div style="display:flex;gap:8px;margin-bottom:12px;">
-            <input type="text" id="sf-manual-code" class="sf-input" style="max-width:130px;font-weight:700;" placeholder="Code (e.g. MA-301)" />
-            <input type="text" id="sf-manual-subject" class="sf-input" style="flex:1;" placeholder="Subject Name (e.g. Probability & Statistics)" />
+          <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+            <select id="sf-manual-sem" class="sf-input" style="max-width:110px;font-weight:600;">
+              ${semOptionsHtml(selectedSemester === 'all' ? 1 : selectedSemester)}
+            </select>
+            <input type="text" id="sf-manual-code" class="sf-input" style="max-width:120px;font-weight:700;" placeholder="Code (MA-301)" />
+            <input type="text" id="sf-manual-subject" class="sf-input" style="flex:1;min-width:160px;" placeholder="Subject Name (e.g. Probability & Statistics)" />
           </div>
           <div id="sf-manual-units-container"></div>
           <button type="button" id="sf-manual-save-btn" class="sf-btn sf-btn-success" style="width:100%;padding:12px;font-size:0.94rem;margin-top:6px;">
@@ -1056,6 +1067,7 @@ Unit 2: Fourier & Laplace Transforms
     document.getElementById('sf-manual-add-unit').onclick = () => addManualUnitRow();
 
     document.getElementById('sf-manual-save-btn').onclick = () => {
+      const semester = Number(document.getElementById('sf-manual-sem').value) || 1;
       const code = document.getElementById('sf-manual-code').value.trim() || `SUB-${loadData().length + 1}`;
       const name = document.getElementById('sf-manual-subject').value.trim() || 'My Syllabus';
       const rows = [...manualUnitsContainer.querySelectorAll('.sf-manual-unit-row')];
@@ -1095,7 +1107,8 @@ Unit 2: Fourier & Laplace Transforms
         return;
       }
 
-      saveData([...loadData(), { code, name, units }]);
+      saveData([...loadData(), { semester, code, name, units }]);
+      selectedSemester = semester;
       currentView = 'subjects';
       activeSubjectIndex = null;
       render();
@@ -1115,9 +1128,12 @@ Unit 2: Fourier & Laplace Transforms
         <div id="sf-preview-list">
           ${parsedSubjects.map((sub, si) => `
             <div style="background:#0c0f17;border:1px solid #283044;border-radius:14px;padding:16px;margin-bottom:16px;">
-              <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">
-                <input class="sf-input" style="max-width:120px;font-weight:700;" value="${esc(sub.code)}" onchange="window.__sfPrevSubField(${si}, 'code', this.value)" placeholder="Code" />
-                <input class="sf-input" style="flex:1;font-weight:600;" value="${esc(sub.name)}" onchange="window.__sfPrevSubField(${si}, 'name', this.value)" placeholder="Subject Name" />
+              <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap;">
+                <select class="sf-input" style="max-width:100px;font-weight:600;" onchange="window.__sfPrevSubField(${si}, 'semester', Number(this.value))">
+                  ${semOptionsHtml(sub.semester || (selectedSemester === 'all' ? 1 : selectedSemester))}
+                </select>
+                <input class="sf-input" style="max-width:110px;font-weight:700;" value="${esc(sub.code)}" onchange="window.__sfPrevSubField(${si}, 'code', this.value)" placeholder="Code" />
+                <input class="sf-input" style="flex:1;min-width:140px;font-weight:600;" value="${esc(sub.name)}" onchange="window.__sfPrevSubField(${si}, 'name', this.value)" placeholder="Subject Name" />
                 <button class="sf-btn sf-btn-danger" style="padding:8px 10px;" onclick="window.__sfPrevDelSub(${si})" title="Delete Subject">✕</button>
               </div>
               ${sub.units.map((u, ui) => `
@@ -1145,9 +1161,11 @@ Unit 2: Fourier & Laplace Transforms
 
     document.getElementById('sf-preview-back-btn').onclick = () => renderUploadScreen(showBack);
     document.getElementById('sf-preview-save-btn').onclick = () => {
+      const defaultSem = selectedSemester === 'all' ? 1 : selectedSemester;
       const cleaned = window.__sfPrevData
         .map(s => ({
           ...s,
+          semester: Number(s.semester) || defaultSem,
           units: s.units.filter(u => u.topics.length > 0)
         }))
         .filter(s => s.units.length > 0);
@@ -1160,7 +1178,7 @@ Unit 2: Fourier & Laplace Transforms
   }
 
   window.__sfPrevSubField = (si, field, val) => {
-    window.__sfPrevData[si][field] = val.trim();
+    window.__sfPrevData[si][field] = typeof val === 'string' ? val.trim() : val;
   };
   window.__sfPrevDelSub = si => {
     window.__sfPrevData.splice(si, 1);
@@ -1190,51 +1208,136 @@ Unit 2: Fourier & Laplace Transforms
   };
 
   function renderSubjectsGrid(data) {
+    // Normalize semester for backward compatibility
+    const indexed = data.map((sub, idx) => ({
+      sub: { ...sub, semester: Number(sub.semester) || 1 },
+      idx
+    }));
+
+    const journeyTopics = indexed.flatMap(x => x.sub.units.flatMap(u => u.topics.map(normalizeTopic)));
+    const journeyDone = journeyTopics.filter(t => t.done).length;
+    const journeyTotal = journeyTopics.length;
+    const journeyPct = journeyTotal ? Math.round((journeyDone / journeyTotal) * 100) : 0;
+    const journeyVideos = journeyTopics.reduce((a, t) => a + t.yt.length, 0);
+    const journeyDoubts = journeyTopics.reduce((a, t) => a + t.doubts.filter(d => !d.resolved).length, 0);
+
+    const semTabsHtml = [
+      `<button class="sf-btn ${selectedSemester === 'all' ? 'sf-btn-primary' : ''}" style="padding:6px 12px;font-size:0.78rem;border-radius:999px;flex-shrink:0;" onclick="window.__sfSelectSemester('all')">All (${indexed.length})</button>`,
+      ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => {
+        const cnt = indexed.filter(x => x.sub.semester === n).length;
+        const active = selectedSemester === n;
+        return `<button class="sf-btn ${active ? 'sf-btn-primary' : ''}" style="padding:6px 12px;font-size:0.78rem;border-radius:999px;flex-shrink:0;opacity:${cnt || active ? '1' : '0.6'};" onclick="window.__sfSelectSemester(${n})">Sem ${n}${cnt ? ` (${cnt})` : ''}</button>`;
+      })
+    ].join('');
+
+    const visibleItems = selectedSemester === 'all'
+      ? indexed
+      : indexed.filter(x => x.sub.semester === selectedSemester);
+
+    // Group by semester
+    const groupedMap = new Map();
+    for (const item of visibleItems) {
+      const s = item.sub.semester;
+      if (!groupedMap.has(s)) groupedMap.set(s, []);
+      groupedMap.get(s).push(item);
+    }
+    const sortedSems = [...groupedMap.keys()].sort((a, b) => a - b);
+
+    const renderCard = ({ sub, idx }) => {
+      const allTopics = sub.units.flatMap(u => u.topics.map(normalizeTopic));
+      const done = allTopics.filter(t => t.done).length;
+      const total = allTopics.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const ytCount = allTopics.reduce((acc, t) => acc + t.yt.length, 0);
+      const doubtCount = allTopics.reduce((acc, t) => acc + t.doubts.filter(d => !d.resolved).length, 0);
+      const starCount = allTopics.filter(t => t.bookmarked || t.questions.length).length;
+      const pctCls = pct === 0 ? 'sf-pct-zero' : pct === 100 ? 'sf-pct-done' : 'sf-pct-mid';
+      return `
+        <div class="sf-sub-card">
+          <div class="sf-sub-top">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <span class="sf-code-badge">${esc(sub.code)}</span>
+              <select class="sf-input" style="width:auto;padding:4px 8px;font-size:0.75rem;border-radius:8px;background:#0c0f17;" onchange="window.__sfMoveSubjectSemester(${idx}, Number(this.value))" title="Move to Semester">
+                ${semOptionsHtml(sub.semester)}
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="sf-pct-pill ${pctCls}">${pct}%</span>
+              <button class="sf-btn sf-btn-danger" style="padding:3px 8px;font-size:0.74rem;" onclick="window.__sfDeleteSubject(${idx})" title="Delete subject">✕</button>
+            </div>
+          </div>
+          <h3 class="sf-sub-title">${esc(sub.name)}</h3>
+          <div class="sf-meta">
+            ${sub.units.length} Units &bull; ${done}/${total} Topics &bull;
+            <span class="c-red">${ytCount} Videos</span> &bull;
+            <span class="c-amber">${starCount} Starred</span> &bull;
+            <span class="c-purple">${doubtCount} Doubts</span>
+          </div>
+          <div class="sf-track">
+            <div class="sf-fill" style="width:${pct}%;"></div>
+          </div>
+          <button class="sf-open-btn" onclick="window.__sfOpenSubject(${idx})">
+            Open Syllabus →
+          </button>
+        </div>
+      `;
+    };
+
     rootApp.innerHTML = `
       <div class="sf-container">
         <div class="sf-header">
-          <h2>📚 Your Syllabus</h2>
+          <h2>🎓 B.Tech Journey</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="sf-btn" id="sf-go-home-btn">🏠 Home</button>
-            <button class="sf-btn sf-btn-primary" id="sf-add-more-btn">+ Upload More</button>
+            <button class="sf-btn sf-btn-primary" id="sf-add-more-btn">+ Upload${selectedSemester === 'all' ? '' : ` Sem ${selectedSemester}`}</button>
             <button class="sf-btn" id="sf-export-btn" title="Export Backup">Export</button>
             <button class="sf-btn sf-btn-danger" id="sf-clear-btn" title="Clear All">Clear</button>
           </div>
         </div>
-        ${data.map((sub, idx) => {
-          const allTopics = sub.units.flatMap(u => u.topics.map(normalizeTopic));
-          const done = allTopics.filter(t => t.done).length;
-          const total = allTopics.length;
-          const pct = total ? Math.round((done / total) * 100) : 0;
-          const ytCount = allTopics.reduce((acc, t) => acc + t.yt.length, 0);
-          const doubtCount = allTopics.reduce((acc, t) => acc + t.doubts.filter(d => !d.resolved).length, 0);
-          const starCount = allTopics.filter(t => t.bookmarked || t.questions.length).length;
-          const pctCls = pct === 0 ? 'sf-pct-zero' : pct === 100 ? 'sf-pct-done' : 'sf-pct-mid';
-          return `
-            <div class="sf-sub-card">
-              <div class="sf-sub-top">
-                <span class="sf-code-badge">${esc(sub.code)}</span>
-                <div style="display:flex;gap:8px;align-items:center;">
-                  <span class="sf-pct-pill ${pctCls}">${pct}%</span>
-                  <button class="sf-btn sf-btn-danger" style="padding:3px 8px;font-size:0.74rem;" onclick="window.__sfDeleteSubject(${idx})" title="Delete subject">✕</button>
+
+        <!-- Overall Journey Progress Card -->
+        <div style="background:linear-gradient(135deg, rgba(99,102,241,0.18), rgba(16,185,129,0.1));border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:18px;margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;gap:10px;flex-wrap:wrap;">
+            <span style="font-size:0.82rem;color:#cbd5e1;font-weight:600;">Overall Course Progress</span>
+            <strong style="font-size:1.35rem;color:#fff;">${journeyPct}%</strong>
+          </div>
+          <div class="sf-track" style="height:8px;margin-bottom:10px;background:rgba(255,255,255,0.14);">
+            <div class="sf-fill" style="width:${journeyPct}%;"></div>
+          </div>
+          <div style="font-size:0.78rem;color:#cbd5e1;">
+            ${indexed.length} Subjects &bull; ${journeyDone}/${journeyTotal} Topics &bull; ${journeyVideos} Videos &bull; ${journeyDoubts} Open Doubts
+          </div>
+        </div>
+
+        <!-- Semester Tabs -->
+        <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px;">
+          ${semTabsHtml}
+        </div>
+
+        <!-- Grouped Subject Cards -->
+        ${sortedSems.length
+          ? sortedSems.map(semNum => {
+              const group = groupedMap.get(semNum);
+              const gTopics = group.flatMap(x => x.sub.units.flatMap(u => u.topics));
+              const gDone = gTopics.filter(t => t.done).length;
+              const gPct = gTopics.length ? Math.round((gDone / gTopics.length) * 100) : 0;
+              return `
+                <div style="margin-bottom:22px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 2px;">
+                    <h3 style="margin:0;font-size:0.98rem;color:#c7d2fe;">Semester ${semNum} <span style="color:#64748b;font-weight:500;font-size:0.82rem;">(${group.length} subject${group.length > 1 ? 's' : ''})</span></h3>
+                    <span style="font-size:0.78rem;color:#10b981;font-weight:700;">${gPct}% done</span>
+                  </div>
+                  ${group.map(renderCard).join('')}
                 </div>
-              </div>
-              <h3 class="sf-sub-title">${esc(sub.name)}</h3>
-              <div class="sf-meta">
-                ${sub.units.length} Units &bull; ${done}/${total} Topics &bull;
-                <span class="c-red">${ytCount} Videos</span> &bull;
-                <span class="c-amber">${starCount} Starred</span> &bull;
-                <span class="c-purple">${doubtCount} Doubts</span>
-              </div>
-              <div class="sf-track">
-                <div class="sf-fill" style="width:${pct}%;"></div>
-              </div>
-              <button class="sf-open-btn" onclick="window.__sfOpenSubject(${idx})">
-                Open Syllabus →
-              </button>
-            </div>
-          `;
-        }).join('')}
+              `;
+            }).join('')
+          : `<div style="background:#141923;border:1px dashed #334155;border-radius:16px;padding:34px 20px;text-align:center;color:#94a3b8;">
+               <div style="font-size:1.8rem;margin-bottom:8px;">📂</div>
+               <div style="font-weight:600;color:#e2e8f0;margin-bottom:6px;">Semester ${selectedSemester} mein abhi koi subject nahi hai</div>
+               <p style="font-size:0.84rem;margin:0 0 16px;">Is semester ka syllabus upload karein aur apni journey track karein.</p>
+               <button class="sf-btn sf-btn-primary" onclick="window.__sfGoUploadForSem(${selectedSemester})">📤 Upload Sem ${selectedSemester} Syllabus</button>
+             </div>`
+        }
       </div>
     `;
 
@@ -1251,10 +1354,22 @@ Unit 2: Fourier & Laplace Transforms
       if (confirm('Saara uploaded syllabus aur progress clear karna hai?')) {
         saveData([]);
         activeSubjectIndex = null;
+        selectedSemester = 'all';
         render();
       }
     };
   }
+
+  window.__sfSelectSemester = sem => { selectedSemester = sem; render(); };
+  window.__sfGoUploadForSem = sem => { selectedSemester = sem; currentView = 'upload'; render(); };
+  window.__sfMoveSubjectSemester = (idx, sem) => {
+    const d = loadData();
+    if (d[idx]) {
+      d[idx].semester = sem;
+      saveData(d);
+      render();
+    }
+  };
 
   function renderSubjectDetail(sub, subIdx) {
     const allTopics = sub.units.flatMap(u => u.topics);
