@@ -1096,26 +1096,78 @@ Unit 2: Fourier & Laplace Transforms
           </div>
         </section>
 
-        <!-- Global Search Bar -->
-        <div class="bh-search-panel">
-          <form class="bh-search-inner" id="bh-search-form">
-            <span style="color:#64748b;">🔍</span>
-            <input type="text" id="bh-search-input" placeholder="Search any topic, subject, or code across all 8 semesters..." />
-          </form>
+        <!-- Features Section -->
+        <div class="sf-section-title" style="margin-top:44px;">
+          <span>Powerful Features</span>
+          <h2>Everything You Need To Crack Your Exams</h2>
+          <p>PDF se lekar exam revision tak — poora study workflow ek single fast workspace mein.</p>
+        </div>
+        <div class="sf-features-grid">
+          <div class="sf-feat-card">
+            <div class="sf-feat-icon">📄</div>
+            <h3>PDF, Word &amp; TXT Upload</h3>
+            <p>Direct syllabus PDF ya .docx file upload karein. Reference Books aur Text Books automatically skip ho jaate hain.</p>
+          </div>
+          <div class="sf-feat-card">
+            <div class="sf-feat-icon">🧩</div>
+            <h3>Manual Unit-Wise Paste</h3>
+            <p>Extracted text se copy karke seedha Unit 1, Unit 2, Unit 3 mein paste karein — brackets aur wrapped lines cleanly merge hongi.</p>
+          </div>
+          <div class="sf-feat-card">
+            <div class="sf-feat-icon">📺</div>
+            <h3>YouTube Links &amp; Preview</h3>
+            <p>Har topic ke neeche apna favorite YouTube lecture ya playlist link save karein aur modal mein inline watch karein.</p>
+          </div>
+          <div class="sf-feat-card">
+            <div class="sf-feat-icon">📊</div>
+            <h3>Real-Time Progress Tracking</h3>
+            <p>Har topic checkbox ke saath unit-wise aur subject-wise percentage bars live update hote hain.</p>
+          </div>
+          <div class="sf-feat-card">
+            <div class="sf-feat-icon">❓</div>
+            <h3>Topic-Wise Doubt Tracker</h3>
+            <p>Padhte waqt jo bhi doubt aaye usi topic ke <code>?</code> button mein likhein aur solve hone par Resolved mark karein.</p>
+          </div>
+          <div class="sf-feat-card">
+            <div class="sf-feat-icon">⭐</div>
+            <h3>Important Questions &amp; Backup</h3>
+            <p>Har topic ke important questions star/bookmark karein. JSON Export ke saath data hamesha safe rakhein.</p>
+          </div>
         </div>
 
-        <!-- Switch Semester Panel -->
-        <div class="bh-sem-panel">
-          <div>
-            <div class="bh-sem-eyebrow">B.Tech Semesters</div>
-            <h2 class="bh-sem-title">Switch semester</h2>
+        <!-- How It Works -->
+        <div class="sf-section-title">
+          <span>How It Works</span>
+          <h2>3 Simple Steps Mein Ready</h2>
+        </div>
+        <div class="sf-steps-grid">
+          <div class="sf-step-card">
+            <div class="sf-step-num">STEP 01</div>
+            <h4>Upload Your Syllabus</h4>
+            <p>Apna PDF, Word (.docx), TXT file drag &amp; drop karein ya text paste karein.</p>
           </div>
-          <div class="bh-sem-pills">
-            ${[1,2,3,4,5,6,7,8].map(n => `
-              <button class="bh-sem-pill ${n === activeSem ? 'active' : ''}" onclick="window.__sfHomeSwitchSem(${n})">Sem ${n}</button>
-            `).join('')}
+          <div class="sf-step-card">
+            <div class="sf-step-num">STEP 02</div>
+            <h4>Separate Unit-Wise</h4>
+            <p>Auto-preview mein edit karein ya manual Unit-Wise boxes mein copy-paste karke clean save karein.</p>
+          </div>
+          <div class="sf-step-card">
+            <div class="sf-step-num">STEP 03</div>
+            <h4>Track, Watch &amp; Master</h4>
+            <p>YouTube lectures add karein, doubts note karein, important Qs bookmark karein aur 100% complete karein.</p>
           </div>
         </div>
+
+        <!-- Bottom CTA -->
+        <div class="sf-banner-cta">
+          <h2>Ready to organize your entire semester?</h2>
+          <p>Koi signup nahi, koi clutter nahi. Apna syllabus upload karein aur turant tracking start karein.</p>
+          <button class="bh-btn-red" id="sf-bottom-upload">Upload Syllabus Now →</button>
+        </div>
+
+        <footer class="sf-home-footer">
+          SyllabusFlow &bull; Smart Syllabus &amp; Study Tracker &bull; Saved privately in your browser
+        </footer>
       </div>
     `;
 
@@ -1124,6 +1176,8 @@ Unit 2: Fourier & Laplace Transforms
 
     document.getElementById('sf-nav-upload').onclick = goUpload;
     document.getElementById('sf-hero-upload').onclick = goUpload;
+    const bottomUpload = document.getElementById('sf-bottom-upload');
+    if (bottomUpload) bottomUpload.onclick = goUpload;
 
     const navTracker = document.getElementById('bh-nav-tracker');
     if (navTracker) navTracker.onclick = goSubjects;
