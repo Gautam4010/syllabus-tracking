@@ -79,7 +79,11 @@ Unit 2: Fourier & Laplace Transforms
       box-sizing: border-box;
     }
     #sf-custom-root * { box-sizing: border-box; }
-    .sf-container { max-width: 560px; margin: 0 auto; }
+    .sf-container { max-width: 1080px; margin: 0 auto; }
+    .sf-cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .sf-cards-grid .sf-sub-card { margin-bottom: 0; display: flex; flex-direction: column; }
+    .sf-cards-grid .sf-open-btn { margin-top: auto; }
+    @media (max-width: 760px) { .sf-cards-grid { grid-template-columns: 1fr; } }
     .sf-header {
       display: flex; justify-content: space-between; align-items: center;
       gap: 12px; margin-bottom: 20px; flex-wrap: wrap;
@@ -91,8 +95,8 @@ Unit 2: Fourier & Laplace Transforms
       font-weight: 600; cursor: pointer; transition: 0.15s ease;
     }
     .sf-btn:hover { background: #1c2333; border-color: #3a4561; }
-    .sf-btn-primary { background: #6366f1; border-color: #6366f1; color: #fff; }
-    .sf-btn-primary:hover { background: #4f46e5; border-color: #4f46e5; }
+    .sf-btn-primary { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .sf-btn-primary:hover { background: #b91c1c; border-color: #b91c1c; }
     .sf-btn-success { background: #10b981; border-color: #10b981; color: #fff; }
     .sf-btn-success:hover { background: #059669; border-color: #059669; }
     .sf-btn-danger { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.35); color: #fca5a5; }
@@ -241,9 +245,9 @@ Unit 2: Fourier & Laplace Transforms
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.22), transparent 42%),
-        radial-gradient(circle at 82% 18%, rgba(225, 29, 72, 0.16), transparent 40%),
-        radial-gradient(circle at 50% 82%, rgba(16, 185, 129, 0.12), transparent 45%);
+        radial-gradient(circle at 18% 12%, rgba(220, 38, 38, 0.2), transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(225, 29, 72, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 82%, rgba(16, 185, 129, 0.08), transparent 45%);
     }
     .sf-home-content { position: relative; z-index: 1; }
     .sf-navbar {
@@ -259,9 +263,9 @@ Unit 2: Fourier & Laplace Transforms
     }
     .sf-brand-icon {
       width: 38px; height: 38px; border-radius: 12px;
-      background: linear-gradient(135deg, #6366f1, #e11d48);
+      background: linear-gradient(135deg, #dc2626, #e11d48);
       display: grid; place-items: center; font-size: 1.1rem;
-      box-shadow: 0 6px 20px rgba(99,102,241,0.4);
+      box-shadow: 0 6px 20px rgba(220,38,38,0.4);
     }
     .sf-nav-actions { display: flex; gap: 10px; align-items: center; }
     .sf-hero {
@@ -274,9 +278,9 @@ Unit 2: Fourier & Laplace Transforms
     .sf-hero-badge {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 6px 14px; border-radius: 999px;
-      background: rgba(99,102,241,0.14);
-      border: 1px solid rgba(99,102,241,0.35);
-      color: #c7d2fe; font-size: 0.78rem; font-weight: 600;
+      background: rgba(220,38,38,0.14);
+      border: 1px solid rgba(220,38,38,0.35);
+      color: #fecaca; font-size: 0.78rem; font-weight: 600;
       margin-bottom: 18px;
     }
     .sf-hero-dot {
@@ -292,7 +296,7 @@ Unit 2: Fourier & Laplace Transforms
       letter-spacing: -0.03em;
     }
     .sf-gradient-text {
-      background: linear-gradient(135deg, #818cf8 0%, #c084fc 45%, #fb7185 100%);
+      background: linear-gradient(135deg, #f87171 0%, #ef4444 50%, #fb7185 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -306,13 +310,13 @@ Unit 2: Fourier & Laplace Transforms
     }
     .sf-hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
     .sf-cta-main {
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      background: linear-gradient(135deg, #dc2626, #e11d48);
       color: #fff; border: none; border-radius: 12px;
       padding: 14px 24px; font-size: 0.96rem; font-weight: 700;
       cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;
-      box-shadow: 0 10px 30px rgba(99,102,241,0.42);
+      box-shadow: 0 10px 30px rgba(220,38,38,0.38);
     }
-    .sf-cta-main:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(99,102,241,0.55); }
+    .sf-cta-main:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(220,38,38,0.52); }
     .sf-cta-ghost {
       background: rgba(255,255,255,0.05); color: #e2e8f0;
       border: 1px solid rgba(255,255,255,0.14); border-radius: 12px;
@@ -370,7 +374,7 @@ Unit 2: Fourier & Laplace Transforms
     .sf-section-title { text-align: center; margin: 16px 0 32px; }
     .sf-section-title span {
       font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em;
-      text-transform: uppercase; color: #818cf8;
+      text-transform: uppercase; color: #f87171;
     }
     .sf-section-title h2 {
       margin: 8px 0 10px; font-size: clamp(1.5rem, 3vw, 2.2rem);
@@ -391,11 +395,11 @@ Unit 2: Fourier & Laplace Transforms
       backdrop-filter: blur(8px);
       transition: transform 0.18s ease, border-color 0.18s ease;
     }
-    .sf-feat-card:hover { transform: translateY(-4px); border-color: rgba(99,102,241,0.5); }
+    .sf-feat-card:hover { transform: translateY(-4px); border-color: rgba(220,38,38,0.5); }
     .sf-feat-icon {
       width: 44px; height: 44px; border-radius: 12px;
       display: grid; place-items: center; font-size: 1.3rem;
-      background: rgba(99,102,241,0.14); border: 1px solid rgba(99,102,241,0.28);
+      background: rgba(220,38,38,0.14); border: 1px solid rgba(220,38,38,0.28);
       margin-bottom: 14px;
     }
     .sf-feat-card h3 { margin: 0 0 8px; font-size: 1.02rem; font-weight: 700; }
@@ -418,8 +422,8 @@ Unit 2: Fourier & Laplace Transforms
     .sf-step-card p { margin: 0; font-size: 0.84rem; color: #94a3b8; line-height: 1.5; }
 
     .sf-banner-cta {
-      background: linear-gradient(135deg, rgba(99,102,241,0.22), rgba(225,29,72,0.16));
-      border: 1px solid rgba(255,255,255,0.14);
+      background: linear-gradient(135deg, rgba(220,38,38,0.2), rgba(20,25,35,0.92));
+      border: 1px solid rgba(255,255,255,0.12);
       border-radius: 24px; padding: 38px 24px; text-align: center;
       margin-bottom: 32px;
     }
@@ -892,7 +896,7 @@ Unit 2: Fourier & Laplace Transforms
           <nav class="sf-navbar" style="flex-wrap:nowrap;">
             <div class="sf-brand" id="sf-home-logo">
               <div class="sf-brand-icon">📚</div>
-              <span>Syllabus<span style="color:#818cf8;">Flow</span></span>
+              <span>Syllabus<span style="color:#f87171;">Flow</span></span>
             </div>
             <div class="sf-nav-actions" style="flex-shrink:0;">
               <button class="sf-btn sf-btn-primary" id="sf-nav-upload" style="padding:8px 12px;font-size:0.82rem;">+ Upload</button>
@@ -1494,12 +1498,7 @@ Unit 2: Fourier & Laplace Transforms
       return `
         <div class="sf-sub-card">
           <div class="sf-sub-top">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <span class="sf-code-badge">${esc(sub.code)}</span>
-              <select class="sf-input" style="width:auto;padding:4px 8px;font-size:0.75rem;border-radius:8px;background:#0c0f17;" onchange="window.__sfMoveSubjectSemester(${idx}, Number(this.value))" title="Move to Semester">
-                ${semOptionsHtml(sub.semester)}
-              </select>
-            </div>
+            <span class="sf-code-badge">${esc(sub.code)}</span>
             <div style="display:flex;gap:8px;align-items:center;">
               <span class="sf-pct-pill ${pctCls}">${pct}%</span>
               <button class="sf-btn sf-btn-danger" style="padding:3px 8px;font-size:0.74rem;" onclick="window.__sfDeleteSubject(${idx})" title="Delete subject">✕</button>
@@ -1564,21 +1563,21 @@ Unit 2: Fourier & Laplace Transforms
         ` : ''}
 
         <!-- Overall Journey Progress Card -->
-        <div style="background:linear-gradient(135deg, rgba(99,102,241,0.18), rgba(16,185,129,0.1));border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:18px;margin-bottom:18px;">
+        <div style="background:linear-gradient(135deg, rgba(220,38,38,0.16), rgba(20,25,35,0.95));border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:20px;margin-bottom:18px;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;gap:10px;flex-wrap:wrap;">
-            <span style="font-size:0.82rem;color:#cbd5e1;font-weight:600;">Overall Course Progress</span>
-            <strong style="font-size:1.35rem;color:#fff;">${journeyPct}%</strong>
+            <span style="font-size:0.84rem;color:#cbd5e1;font-weight:600;">Overall Course Progress</span>
+            <strong style="font-size:1.45rem;color:#fff;">${journeyPct}%</strong>
           </div>
           <div class="sf-track" style="height:8px;margin-bottom:10px;background:rgba(255,255,255,0.14);">
             <div class="sf-fill" style="width:${journeyPct}%;"></div>
           </div>
-          <div style="font-size:0.78rem;color:#cbd5e1;">
+          <div style="font-size:0.8rem;color:#cbd5e1;">
             ${indexed.length} Subjects &bull; ${journeyDone}/${journeyTotal} Topics &bull; ${journeyVideos} Videos &bull; ${journeyDoubts} Open Doubts
           </div>
         </div>
 
-        <!-- Semester Tabs -->
-        <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px;">
+        <!-- Semester Tabs (clean wrap, no scrollbar) -->
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
           ${semTabsHtml}
         </div>
 
@@ -1590,12 +1589,14 @@ Unit 2: Fourier & Laplace Transforms
               const gDone = gTopics.filter(t => t.done).length;
               const gPct = gTopics.length ? Math.round((gDone / gTopics.length) * 100) : 0;
               return `
-                <div style="margin-bottom:22px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 2px;">
-                    <h3 style="margin:0;font-size:0.98rem;color:#c7d2fe;">Semester ${semNum} <span style="color:#64748b;font-weight:500;font-size:0.82rem;">(${group.length} subject${group.length > 1 ? 's' : ''})</span></h3>
-                    <span style="font-size:0.78rem;color:#10b981;font-weight:700;">${gPct}% done</span>
+                <div style="margin-bottom:26px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:0 2px;">
+                    <h3 style="margin:0;font-size:1.02rem;color:#f8fafc;">Semester ${semNum} <span style="color:#64748b;font-weight:500;font-size:0.82rem;">(${group.length} subject${group.length > 1 ? 's' : ''})</span></h3>
+                    <span style="font-size:0.8rem;color:#10b981;font-weight:700;">${gPct}% done</span>
                   </div>
-                  ${group.map(renderCard).join('')}
+                  <div class="sf-cards-grid">
+                    ${group.map(renderCard).join('')}
+                  </div>
                 </div>
               `;
             }).join('')
