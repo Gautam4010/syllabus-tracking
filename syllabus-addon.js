@@ -536,7 +536,9 @@ Unit 2: Fourier & Laplace Transforms
     @media (max-width: 860px) {
       .bh-hero-card { grid-template-columns: 1fr; padding: 24px 20px; gap: 22px; }
       .bh-logo-sub { display: none; }
-      .bh-nav { flex-wrap: wrap; gap: 12px; }
+      .bh-logo { font-size: 0.98rem; gap: 8px; }
+      .bh-logo-box { width: 30px; height: 30px; font-size: 0.78rem; }
+      .bh-nav { flex-wrap: wrap; gap: 10px; }
       .bh-nav-mid { order: 3; width: 100%; display: flex; gap: 8px; align-items: center; }
       .bh-nav-mid .sf-det-select { flex: 1; border-radius: 999px; padding: 9px 14px; background: #141923; border-color: #262e3d; }
       .bh-nav-mid .bh-seg { flex-shrink: 0; }
@@ -1662,7 +1664,7 @@ Unit 2: Fourier & Laplace Transforms
             </div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
-            <button class="sf-btn sf-btn-primary" id="sf-add-more-btn" style="padding:8px 13px;font-size:0.82rem;">+ Upload${selectedSemester === 'all' ? '' : ` Sem ${selectedSemester}`}</button>
+            <button class="sf-btn sf-btn-primary" id="sf-add-more-btn" style="padding:7px 11px;font-size:0.8rem;white-space:nowrap;">+ Upload</button>
             <div class="sf-menu-wrap">
               <button class="sf-dots-btn" id="sf-dots-btn" title="More options" aria-label="Menu">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
