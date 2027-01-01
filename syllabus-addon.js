@@ -434,6 +434,111 @@ Unit 2: Fourier & Laplace Transforms
       padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.06);
     }
 
+    /* ===== BTECHHUB EXACT THEME HOME ===== */
+    .bh-wrap { max-width: 1120px; margin: 0 auto; padding: 0 4px 48px; }
+    .bh-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 14px; padding: 12px 0 22px; flex-wrap: nowrap;
+    }
+    .bh-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem; white-space: nowrap; }
+    .bh-logo-box {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: #dc2626; color: #fff; font-weight: 800; font-size: 0.88rem;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .bh-logo-sub { color: #94a3b8; font-weight: 500; font-size: 0.85rem; }
+    .bh-nav-mid { display: flex; align-items: center; gap: 10px; }
+    .bh-seg {
+      display: inline-flex; background: #141923; border: 1px solid #262e3d;
+      border-radius: 999px; padding: 3px; gap: 2px;
+    }
+    .bh-seg button {
+      border: none; background: transparent; color: #94a3b8;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .bh-seg button.active { background: #0c0f17; color: #fff; }
+    .bh-hero-card {
+      background: radial-gradient(circle at 92% 28%, rgba(220,38,38,0.22), transparent 55%),
+                  linear-gradient(125deg, #0d111a 0%, #11131b 60%, #1e1015 100%);
+      border: 1px solid #232a38; border-radius: 22px;
+      padding: 36px 38px; margin-bottom: 18px;
+      display: grid; grid-template-columns: 1.35fr 0.75fr; gap: 36px; align-items: center;
+    }
+    .bh-status-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      color: #e2e8f0; font-size: 0.78rem; font-weight: 600; margin-bottom: 18px;
+    }
+    .bh-hero-card h1 {
+      margin: 0 0 14px; font-size: clamp(2rem, 4.1vw, 3.25rem);
+      font-weight: 800; line-height: 1.07; letter-spacing: -0.03em; color: #fff;
+    }
+    .bh-hero-card h1 span { color: #f87171; }
+    .bh-hero-desc { margin: 0 0 26px; color: #cbd5e1; font-size: 0.96rem; line-height: 1.55; max-width: 540px; }
+    .bh-hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+    .bh-btn-red {
+      background: #dc2626; color: #fff; border: none; border-radius: 12px;
+      padding: 13px 22px; font-size: 0.92rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .bh-btn-red:hover { background: #b91c1c; }
+    .bh-btn-dark {
+      background: rgba(255,255,255,0.06); color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 12px;
+      padding: 12px 20px; font-size: 0.92rem; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .bh-btn-dark:hover { background: rgba(255,255,255,0.12); }
+    .bh-prog-card {
+      background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 18px; padding: 22px;
+    }
+    .bh-prog-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+    .bh-prog-head span { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; color: #cbd5e1; text-transform: uppercase; }
+    .bh-prog-head strong { font-size: 1.65rem; font-weight: 800; color: #fff; }
+    .bh-prog-track { height: 7px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+    .bh-prog-fill { height: 100%; background: #10b981; transition: width 0.25s ease; }
+    .bh-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .bh-mini-tile {
+      background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px; padding: 10px;
+    }
+    .bh-mini-tile span { display: block; font-size: 0.7rem; color: #94a3b8; margin-bottom: 3px; }
+    .bh-mini-tile strong { font-size: 1.02rem; font-weight: 800; color: #fff; }
+    .bh-search-panel {
+      background: #10151f; border: 1px solid #202736; border-radius: 16px;
+      padding: 14px 16px; margin-bottom: 16px;
+    }
+    .bh-search-inner {
+      display: flex; align-items: center; gap: 10px;
+      background: #0b0f17; border: 1px solid #262e3d; border-radius: 11px;
+      padding: 11px 14px;
+    }
+    .bh-search-inner input {
+      background: transparent; border: none; color: #f8fafc;
+      width: 100%; font-size: 0.92rem; font-family: inherit; outline: none;
+    }
+    .bh-sem-panel {
+      background: #10151f; border: 1px solid #202736; border-radius: 16px;
+      padding: 20px 22px; display: flex; justify-content: space-between;
+      align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .bh-sem-eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; color: #f87171; text-transform: uppercase; margin-bottom: 4px; }
+    .bh-sem-title { margin: 0; font-size: 1.35rem; font-weight: 800; }
+    .bh-sem-pills { display: flex; gap: 7px; flex-wrap: wrap; }
+    .bh-sem-pill {
+      background: #0c0f17; border: 1px solid #283044; color: #e2e8f0;
+      padding: 7px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+    }
+    .bh-sem-pill:hover { border-color: #475569; }
+    .bh-sem-pill.active { background: #dc2626; border-color: #dc2626; color: #fff; }
+    @media (max-width: 860px) {
+      .bh-hero-card { grid-template-columns: 1fr; padding: 24px 20px; gap: 22px; }
+      .bh-logo-sub, .bh-nav-mid { display: none; }
+      .bh-hero-btns .bh-btn-red, .bh-hero-btns .bh-btn-dark { width: 100%; text-align: center; }
+    }
+
     @media (max-width: 860px) {
       .sf-hero { grid-template-columns: 1fr; padding-top: 10px; gap: 32px; }
       .sf-hero-ctas { flex-direction: column; align-items: stretch; }
@@ -879,191 +984,137 @@ Unit 2: Fourier & Laplace Transforms
   }
 
   function renderHomePage(data) {
+    const activeSem = selectedSemester === 'all' ? 1 : Number(selectedSemester) || 1;
     const totalSubs = data.length;
     const allTopics = data.flatMap(s => s.units.flatMap(u => u.topics.map(normalizeTopic)));
     const totalTopics = allTopics.length;
     const doneTopics = allTopics.filter(t => t.done).length;
-    const pct = totalTopics ? Math.round((doneTopics / totalTopics) * 100) : 0;
-    const ytTotal = allTopics.reduce((acc, t) => acc + t.yt.length, 0);
+    const overallPct = totalTopics ? Math.round((doneTopics / totalTopics) * 100) : 0;
     const openDoubtsTotal = allTopics.reduce((acc, t) => acc + t.doubts.filter(d => !d.resolved).length, 0);
     const starredTotal = allTopics.filter(t => t.bookmarked || t.questions.length).length;
 
+    // Active semester stats
+    const semSubs = data.filter(s => (Number(s.semester) || 1) === activeSem);
+    const semTopics = semSubs.flatMap(s => s.units.flatMap(u => u.topics.map(normalizeTopic)));
+    const semDone = semTopics.filter(t => t.done).length;
+    const semTotal = semTopics.length;
+    const semPct = semTotal ? Math.round((semDone / semTotal) * 100) : 0;
+    const semVideos = semTopics.reduce((acc, t) => acc + t.yt.length, 0);
+    const semStarred = semTopics.filter(t => t.bookmarked || t.questions.length).length;
+    const semSubNames = semSubs.length
+      ? semSubs.map(s => s.name).slice(0, 4).join(', ')
+      : 'Upload PDF, Word (.docx), ya text syllabus — unit-wise topics, YouTube links, doubts & important questions.';
+
     rootApp.innerHTML = `
-      <div class="sf-bg-glow"></div>
-      <div class="sf-home-wrap">
-        <div class="sf-home-content">
-          <!-- Glass Navbar -->
-          <nav class="sf-navbar" style="flex-wrap:nowrap;">
-            <div class="sf-brand" id="sf-home-logo">
-              <div class="sf-brand-icon">📚</div>
-              <span>Syllabus<span style="color:#f87171;">Flow</span></span>
-            </div>
-            <div class="sf-nav-actions" style="flex-shrink:0;">
-              <button class="sf-btn sf-btn-primary" id="sf-nav-upload" style="padding:8px 12px;font-size:0.82rem;">+ Upload</button>
-              <div class="sf-menu-wrap">
-                <button class="sf-dots-btn" id="sf-home-dots-btn" title="Menu" aria-label="Menu">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
-                </button>
-                ${menuOpen ? `
-                  <div class="sf-dropdown">
-                    ${totalSubs > 0 ? `<button class="sf-menu-item" id="sf-hm-subjects"><span>🎓 My Subjects</span><span class="sf-menu-badge">${totalSubs}</span></button>` : ''}
-                    <button class="sf-menu-item" id="sf-hm-upload"><span>📤 Upload Syllabus</span></button>
-                    <button class="sf-menu-item" id="sf-hm-doubts"><span>❓ All Doubts</span><span class="sf-menu-badge">${openDoubtsTotal}</span></button>
-                    <button class="sf-menu-item" id="sf-hm-bookmarks"><span>⭐ Bookmarked Qs</span><span class="sf-menu-badge">${starredTotal}</span></button>
-                    <div class="sf-menu-sep"></div>
-                    <label class="sf-menu-item" style="cursor:pointer;">
-                      <span>📥 Import JSON</span>
-                      <input type="file" id="sf-hm-import" accept=".json" hidden />
-                    </label>
-                    <button class="sf-menu-item" id="sf-hm-export"><span>💾 Export JSON</span></button>
-                    ${totalSubs > 0 ? `<div class="sf-menu-sep"></div><button class="sf-menu-item danger" id="sf-hm-clear"><span>🗑 Clear All Data</span></button>` : ''}
-                  </div>
-                ` : ''}
-              </div>
-            </div>
-          </nav>
-
-          <!-- Hero Section -->
-          <section class="sf-hero">
-            <div>
-              <div class="sf-hero-badge">
-                <span class="sf-hero-dot"></span>
-                <span>Smart PDF • Word • YouTube • Doubt Tracker</span>
-              </div>
-              <h1>
-                Turn Any Syllabus Into a
-                <span class="sf-gradient-text">Trackable Study Roadmap.</span>
-              </h1>
-              <p>
-                Apna college ya exam syllabus PDF, Word (.docx), ya text mein upload karein. Unit-wise topics alag karein, har topic ke neeche YouTube lectures add karein, doubts track karein, aur important questions bookmark karein.
-              </p>
-              <div class="sf-hero-ctas">
-                <button class="sf-cta-main" id="sf-hero-upload">📤 Upload Your Syllabus →</button>
-                ${totalSubs > 0
-                  ? `<button class="sf-cta-ghost" id="sf-hero-open">Open My Syllabus (${pct}%)</button>`
-                  : `<button class="sf-cta-ghost" id="sf-hero-demo">✨ Try Live Demo</button>`
-                }
-              </div>
-              <div class="sf-hero-stats">
-                <div class="sf-hero-stat">
-                  <strong>${totalSubs > 0 ? totalSubs : 'PDF/DOCX'}</strong>
-                  <span>${totalSubs > 0 ? 'Saved Subjects' : 'Auto Text Extraction'}</span>
-                </div>
-                <div class="sf-hero-stat">
-                  <strong>${totalSubs > 0 ? `${doneTopics}/${totalTopics}` : 'Unit-Wise'}</strong>
-                  <span>${totalSubs > 0 ? 'Topics Completed' : 'Clean Separation'}</span>
-                </div>
-                <div class="sf-hero-stat">
-                  <strong>${totalSubs > 0 ? ytTotal : '100% Free'}</strong>
-                  <span>${totalSubs > 0 ? 'Saved YouTube Links' : 'Auto-Saved Locally'}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Floating Interactive Preview -->
-            <div class="sf-mockup-stage">
-              <div class="sf-float-chip sf-chip-1">📺 Inline YouTube Player</div>
-              <div class="sf-mockup-card">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                  <span class="sf-code-badge">MA-301</span>
-                  <span class="sf-pct-pill sf-pct-mid">65%</span>
-                </div>
-                <h3 style="margin:0 0 6px;font-size:1.15rem;font-weight:700;">Probability, Statistics &amp; Queuing Theory</h3>
-                <div style="font-size:0.8rem;color:#94a3b8;margin-bottom:12px;">
-                  3 Units &bull; 13/20 Topics &bull; <span style="color:#f87171;">11 Videos</span> &bull; <span style="color:#fbbf24;">4 Starred</span>
-                </div>
-                <div class="sf-track" style="margin-bottom:14px;">
-                  <div class="sf-fill" style="width:65%;"></div>
-                </div>
-                <div class="sf-mockup-topic">
-                  <span>✅ Introduction to Probability</span>
-                  <span style="color:#fca5a5;font-size:0.74rem;font-weight:700;">YT (2)</span>
-                </div>
-                <div class="sf-mockup-topic">
-                  <span>✅ Random Variables &amp; PDF</span>
-                  <span style="color:#fbbf24;font-size:0.76rem;">★</span>
-                </div>
-                <div class="sf-mockup-topic">
-                  <span>⬜ Poisson &amp; Normal Distribution</span>
-                  <span style="color:#a78bfa;font-size:0.74rem;">? (1)</span>
-                </div>
-              </div>
-              <div class="sf-float-chip sf-chip-2">⭐ Bookmarks &amp; Doubts</div>
-            </div>
-          </section>
-
-          <!-- Features Section -->
-          <div class="sf-section-title">
-            <span>Powerful Features</span>
-            <h2>Everything You Need To Crack Your Exams</h2>
-            <p>PDF se lekar exam revision tak — poora study workflow ek single fast workspace mein.</p>
+      <div class="bh-wrap">
+        <!-- Top BtechHub Navbar -->
+        <nav class="bh-nav">
+          <div class="bh-logo">
+            <div class="bh-logo-box">SF</div>
+            <span>SyllabusFlow</span>
+            <span class="bh-logo-sub">&bull; B.Tech 1–8 Sem</span>
           </div>
-          <div class="sf-features-grid">
-            <div class="sf-feat-card">
-              <div class="sf-feat-icon">📄</div>
-              <h3>PDF, Word &amp; TXT Upload</h3>
-              <p>Direct syllabus PDF ya .docx file upload karein. Reference Books aur Text Books automatically skip ho jaate hain.</p>
+          <div class="bh-nav-mid">
+            <select class="sf-det-select" id="bh-sem-select" title="Select Semester">
+              ${[1,2,3,4,5,6,7,8].map(n => `<option value="${n}" ${n === activeSem ? 'selected' : ''}>Semester ${n}</option>`).join('')}
+            </select>
+            <div class="bh-seg">
+              <button class="active">Home</button>
+              <button id="bh-nav-tracker">Tracker</button>
             </div>
-            <div class="sf-feat-card">
-              <div class="sf-feat-icon">🧩</div>
-              <h3>Manual Unit-Wise Paste</h3>
-              <p>Extracted text se copy karke seedha Unit 1, Unit 2, Unit 3 mein paste karein — brackets aur wrapped lines cleanly merge hongi.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+            <button class="sf-btn sf-btn-primary" id="sf-nav-upload" style="padding:8px 13px;font-size:0.82rem;">+ Upload</button>
+            <div class="sf-menu-wrap">
+              <button class="sf-dots-btn" id="sf-home-dots-btn" title="Menu" aria-label="Menu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
+              </button>
+              ${menuOpen ? `
+                <div class="sf-dropdown">
+                  ${totalSubs > 0 ? `<button class="sf-menu-item" id="sf-hm-subjects"><span>🎓 My Subjects</span><span class="sf-menu-badge">${totalSubs}</span></button>` : ''}
+                  <button class="sf-menu-item" id="sf-hm-upload"><span>📤 Upload Syllabus</span></button>
+                  <button class="sf-menu-item" id="sf-hm-doubts"><span>❓ All Doubts</span><span class="sf-menu-badge">${openDoubtsTotal}</span></button>
+                  <button class="sf-menu-item" id="sf-hm-bookmarks"><span>⭐ Bookmarked Qs</span><span class="sf-menu-badge">${starredTotal}</span></button>
+                  <div class="sf-menu-sep"></div>
+                  <label class="sf-menu-item" style="cursor:pointer;">
+                    <span>📥 Import JSON</span>
+                    <input type="file" id="sf-hm-import" accept=".json" hidden />
+                  </label>
+                  <button class="sf-menu-item" id="sf-hm-export"><span>💾 Export JSON</span></button>
+                  ${totalSubs > 0 ? `<div class="sf-menu-sep"></div><button class="sf-menu-item danger" id="sf-hm-clear"><span>🗑 Clear All Data</span></button>` : ''}
+                </div>
+              ` : ''}
             </div>
-            <div class="sf-feat-card">
-              <div class="sf-feat-icon">📺</div>
-              <h3>YouTube Links &amp; Preview</h3>
-              <p>Har topic ke neeche apna favorite YouTube lecture ya playlist link save karein aur modal mein inline watch karein.</p>
+          </div>
+        </nav>
+
+        <!-- Hero Banner Card -->
+        <section class="bh-hero-card">
+          <div>
+            <div class="bh-status-pill">
+              <span class="sf-hero-dot"></span>
+              <span>B.Tech &bull; Semester ${activeSem} &bull; ${semSubs.length ? `${semSubs.length} Subjects Loaded` : 'Ready to Upload'}</span>
             </div>
-            <div class="sf-feat-card">
-              <div class="sf-feat-icon">📊</div>
-              <h3>Real-Time Progress Tracking</h3>
-              <p>Har topic checkbox ke saath unit-wise aur subject-wise percentage bars live update hote hain.</p>
-            </div>
-            <div class="sf-feat-card">
-              <div class="sf-feat-icon">❓</div>
-              <h3>Topic-Wise Doubt Tracker</h3>
-              <p>Padhte waqt jo bhi doubt aaye usi topic ke <code>?</code> button mein likhein aur solve hone par Resolved mark karein.</p>
-            </div>
-            <div class="sf-feat-card">
-              <div class="sf-feat-icon">⭐</div>
-              <h3>Important Questions &amp; Backup</h3>
-              <p>Har topic ke important questions star/bookmark karein. JSON Export ke saath data hamesha safe rakhein.</p>
+            <h1>All 8 semesters. <span>One syllabus hub</span> that moves with you.</h1>
+            <p class="bh-hero-desc">${esc(semSubNames)}</p>
+            <div class="bh-hero-btns">
+              ${totalSubs > 0
+                ? `<button class="bh-btn-red" id="sf-hero-open">Continue Studying →</button>
+                   <button class="bh-btn-dark" id="sf-hero-upload">Upload Syllabus</button>`
+                : `<button class="bh-btn-red" id="sf-hero-upload">Upload Syllabus →</button>
+                   <button class="bh-btn-dark" id="sf-hero-demo">Try Live Demo</button>`
+              }
             </div>
           </div>
 
-          <!-- How It Works -->
-          <div class="sf-section-title">
-            <span>How It Works</span>
-            <h2>3 Simple Steps Mein Ready</h2>
+          <div class="bh-prog-card">
+            <div class="bh-prog-head">
+              <span>Sem ${activeSem} Progress</span>
+              <strong>${semPct}%</strong>
+            </div>
+            <div class="bh-prog-track">
+              <div class="bh-prog-fill" style="width:${semPct}%;"></div>
+            </div>
+            <div class="bh-mini-grid">
+              <div class="bh-mini-tile">
+                <span>Done</span>
+                <strong>${semDone}/${semTotal}</strong>
+              </div>
+              <div class="bh-mini-tile">
+                <span>Videos</span>
+                <strong style="color:#f87171;">${semVideos}</strong>
+              </div>
+              <div class="bh-mini-tile">
+                <span>Starred</span>
+                <strong style="color:#38bdf8;">${semStarred}</strong>
+              </div>
+            </div>
+            <div style="font-size:0.78rem;color:#94a3b8;line-height:1.45;">
+              B.Tech Overall:<br/>
+              <strong style="color:#f8fafc;">${overallPct}% (${doneTopics}/${totalTopics} topics across 8 sems)</strong>
+            </div>
           </div>
-          <div class="sf-steps-grid">
-            <div class="sf-step-card">
-              <div class="sf-step-num">STEP 01</div>
-              <h4>Upload Your Syllabus</h4>
-              <p>Apna PDF, Word (.docx), TXT file drag &amp; drop karein ya text paste karein.</p>
-            </div>
-            <div class="sf-step-card">
-              <div class="sf-step-num">STEP 02</div>
-              <h4>Separate Unit-Wise</h4>
-              <p>Auto-preview mein edit karein ya manual Unit-Wise boxes mein copy-paste karke clean save karein.</p>
-            </div>
-            <div class="sf-step-card">
-              <div class="sf-step-num">STEP 03</div>
-              <h4>Track, Watch &amp; Master</h4>
-              <p>YouTube lectures add karein, doubts note karein, important Qs bookmark karein aur 100% complete karein.</p>
-            </div>
-          </div>
+        </section>
 
-          <!-- Bottom CTA -->
-          <div class="sf-banner-cta">
-            <h2>Ready to organize your entire semester?</h2>
-            <p>Koi signup nahi, koi clutter nahi. Apna syllabus upload karein aur turant tracking start karein.</p>
-            <button class="sf-cta-main" id="sf-bottom-upload">📤 Upload Syllabus Now →</button>
-          </div>
+        <!-- Global Search Bar -->
+        <div class="bh-search-panel">
+          <form class="bh-search-inner" id="bh-search-form">
+            <span style="color:#64748b;">🔍</span>
+            <input type="text" id="bh-search-input" placeholder="Search any topic, subject, or code across all 8 semesters..." />
+          </form>
+        </div>
 
-          <footer class="sf-home-footer">
-            SyllabusFlow &bull; Smart Syllabus &amp; Study Tracker &bull; Saved privately in your browser
-          </footer>
+        <!-- Switch Semester Panel -->
+        <div class="bh-sem-panel">
+          <div>
+            <div class="bh-sem-eyebrow">B.Tech Semesters</div>
+            <h2 class="bh-sem-title">Switch semester</h2>
+          </div>
+          <div class="bh-sem-pills">
+            ${[1,2,3,4,5,6,7,8].map(n => `
+              <button class="bh-sem-pill ${n === activeSem ? 'active' : ''}" onclick="window.__sfHomeSwitchSem(${n})">Sem ${n}</button>
+            `).join('')}
+          </div>
         </div>
       </div>
     `;
@@ -1073,7 +1124,25 @@ Unit 2: Fourier & Laplace Transforms
 
     document.getElementById('sf-nav-upload').onclick = goUpload;
     document.getElementById('sf-hero-upload').onclick = goUpload;
-    document.getElementById('sf-bottom-upload').onclick = goUpload;
+
+    const navTracker = document.getElementById('bh-nav-tracker');
+    if (navTracker) navTracker.onclick = goSubjects;
+
+    const semSel = document.getElementById('bh-sem-select');
+    if (semSel) semSel.onchange = e => { selectedSemester = Number(e.target.value); render(); };
+
+    const sForm = document.getElementById('bh-search-form');
+    if (sForm) {
+      sForm.onsubmit = e => {
+        e.preventDefault();
+        const val = document.getElementById('bh-search-input').value.trim();
+        searchQuery = val;
+        searchOpen = Boolean(val);
+        selectedSemester = 'all';
+        currentView = 'subjects';
+        render();
+      };
+    }
 
     document.getElementById('sf-home-dots-btn').onclick = e => {
       e.stopPropagation();
@@ -1149,7 +1218,7 @@ Unit 2: Fourier & Laplace Transforms
     const heroDemo = document.getElementById('sf-hero-demo');
     if (heroDemo) {
       heroDemo.onclick = () => {
-        const demo = parseSyllabus(SAMPLE_SYLLABUS);
+        const demo = parseSyllabus(SAMPLE_SYLLABUS).map(s => ({ ...s, semester: activeSem }));
         saveData(demo);
         currentView = 'subjects';
         activeSubjectIndex = null;
@@ -1157,6 +1226,8 @@ Unit 2: Fourier & Laplace Transforms
       };
     }
   }
+
+  window.__sfHomeSwitchSem = n => { selectedSemester = n; render(); };
 
   function renderUploadScreen(showBack) {
     rootApp.innerHTML = `
