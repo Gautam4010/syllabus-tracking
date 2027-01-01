@@ -47,6 +47,23 @@ Unit 2: Fourier & Laplace Transforms
       .replace(/'/g, '&#39;');
   }
 
+  function getYouTubeId(url) {
+    try {
+      const u = new URL(url);
+      if (u.hostname.includes('youtu.be')) {
+        const id = u.pathname.replace('/', '').trim();
+        return id || null;
+      }
+      if (u.hostname.includes('youtube.com')) {
+        const v = u.searchParams.get('v');
+        if (v) return v;
+        const m = u.pathname.match(/\/embed\/([^/?]+)/);
+        if (m) return m[1];
+      }
+    } catch {}
+    return null;
+  }
+
   function getYouTubeEmbedUrl(url) {
     try {
       const u = new URL(url);
@@ -673,6 +690,60 @@ Unit 2: Fourier & Laplace Transforms
       font-size: 0.85rem; font-weight: 700; cursor: pointer; font-family: inherit;
     }
     .sf-openall-btn:hover { text-decoration: underline; }
+
+    /* ===== INLINE YOUTUBE V1/V2/V3 THUMBNAIL PLAYER ===== */
+    .sf-topic-head-line {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .sf-topic-head-line .sf-pills { margin-top: 0; flex-shrink: 0; }
+    .sf-yt-panel {
+      margin-top: 12px; padding-top: 10px;
+      border-top: 1px dashed rgba(255,255,255,0.08);
+    }
+    .sf-yt-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .sf-yt-pills-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .sf-v-pill {
+      background: #1a2030; color: #cbd5e1; border: 1px solid #2c354b;
+      padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+    }
+    .sf-v-pill.active { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .sf-v-pill.watched { border-color: #10b981; color: #6ee7b7; }
+    .sf-v-pill.active.watched { background: #10b981; border-color: #10b981; color: #fff; }
+    .sf-yt-watched-meta { font-size: 0.78rem; color: #94a3b8; font-weight: 600; margin-left: 4px; }
+    .sf-yt-bar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sf-yt-mark-btn {
+      background: transparent; color: #e2e8f0; border: 1px solid #334155;
+      padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .sf-yt-mark-btn.done { background: rgba(16,185,129,0.14); border-color: #10b981; color: #6ee7b7; }
+    .sf-yt-open-link {
+      color: #f87171; font-size: 0.8rem; font-weight: 700;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .sf-yt-open-link:hover { text-decoration: underline; }
+    .sf-yt-player-wrap {
+      position: relative; width: 100%; max-width: 360px;
+      aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+      background: #000; border: 1px solid #283044; cursor: pointer;
+    }
+    .sf-yt-player-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sf-yt-play-btn {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 56px; height: 40px; border-radius: 12px;
+      background: #dc2626; color: #fff; border: none;
+      display: grid; place-items: center; font-size: 1.15rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55); cursor: pointer;
+    }
+    .sf-yt-player-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .sf-yt-add-row {
+      display: flex; gap: 8px; margin-top: 10px; max-width: 480px; flex-wrap: wrap;
+    }
   `;
   document.head.appendChild(style);
 
@@ -692,6 +763,10 @@ Unit 2: Fourier & Laplace Transforms
   let searchQuery = '';
   let detailFilter = 'all'; // 'all' | 'remaining' | 'completed' | 'doubts' | 'imp'
   let detailSearch = '';
+  let openYtKey = null; // 'si-ui-ti'
+  let activeVideoMap = {}; // { 'si-ui-ti': 0 }
+  let playingYtKey = null; // 'si-ui-ti-vi'
+  let addYtFormKey = null; // 'si-ui-ti'
   let modalState = null; // { type: 'yt'|'doubt'|'bm', si, ui, ti }
 
   function semOptionsHtml(selected) {
@@ -2045,22 +2120,76 @@ Unit 2: Fourier & Laplace Transforms
                     ${filteredTopics.map(({ t, tIdx }) => {
                       const hasStar = t.bookmarked || t.questions.length > 0;
                       const openDoubts = t.doubts.filter(d => !d.resolved).length;
+                      const tKey = `${subIdx}-${uIdx}-${tIdx}`;
+                      const isYtOpen = openYtKey === tKey;
+                      const vIdx = Math.min(activeVideoMap[tKey] || 0, Math.max(0, t.yt.length - 1));
+                      const activeVid = t.yt[vIdx];
+                      const watchedCount = t.yt.filter(v => v.watched).length;
+                      const vidId = activeVid ? getYouTubeId(activeVid.url) : null;
+                      const embedBase = activeVid ? getYouTubeEmbedUrl(activeVid.url) : null;
+                      const isPlaying = playingYtKey === `${tKey}-${vIdx}`;
+                      const showAddInput = t.yt.length === 0 || addYtFormKey === tKey;
                       return `
                         <div class="sf-topic-row">
                           <input type="checkbox" class="sf-checkbox" ${t.done ? 'checked' : ''} onchange="window.__sfToggleTopic(${subIdx}, ${uIdx}, ${tIdx}, this.checked)" />
                           <div class="sf-topic-body">
-                            <div class="sf-topic-title ${t.done ? 'done' : ''}">${esc(t.title)}</div>
-                            <div class="sf-pills">
-                              <button class="sf-pill-yt" onclick="window.__sfOpenModal('yt', ${subIdx}, ${uIdx}, ${tIdx})">
-                                YT (${t.yt.length})
-                              </button>
-                              <button class="sf-pill-icon ${hasStar ? 'active-star' : ''}" onclick="window.__sfOpenModal('bm', ${subIdx}, ${uIdx}, ${tIdx})" title="Important Questions & Bookmark">
-                                ${hasStar ? '★' : '☆'}${t.questions.length ? ` (${t.questions.length})` : ''}
-                              </button>
-                              <button class="sf-pill-icon ${openDoubts ? 'active-doubt' : ''}" onclick="window.__sfOpenModal('doubt', ${subIdx}, ${uIdx}, ${tIdx})" title="Doubts">
-                                ?${t.doubts.length ? ` (${t.doubts.length})` : ''}
-                              </button>
+                            <div class="sf-topic-head-line">
+                              <div class="sf-topic-title ${t.done ? 'done' : ''}" style="flex:1;min-width:180px;">${esc(t.title)}</div>
+                              <div class="sf-pills">
+                                <button class="sf-pill-yt" onclick="window.__sfToggleYtPanel('${tKey}')">
+                                  YT (${t.yt.length})
+                                </button>
+                                <button class="sf-pill-icon ${hasStar ? 'active-star' : ''}" onclick="window.__sfOpenModal('bm', ${subIdx}, ${uIdx}, ${tIdx})" title="Important Questions & Bookmark">
+                                  ${hasStar ? '★' : '☆'}${t.questions.length ? ` (${t.questions.length})` : ''}
+                                </button>
+                                <button class="sf-pill-icon ${openDoubts ? 'active-doubt' : ''}" onclick="window.__sfOpenModal('doubt', ${subIdx}, ${uIdx}, ${tIdx})" title="Doubts">
+                                  ?${t.doubts.length ? ` (${t.doubts.length})` : ''}
+                                </button>
+                              </div>
                             </div>
+
+                            ${isYtOpen ? `
+                              <div class="sf-yt-panel">
+                                ${t.yt.length ? `
+                                  <div class="sf-yt-bar">
+                                    <div class="sf-yt-pills-left">
+                                      ${t.yt.map((v, i) => `
+                                        <button class="sf-v-pill ${i === vIdx ? 'active' : ''} ${v.watched ? 'watched' : ''}" onclick="window.__sfSelectVideo('${tKey}', ${i})">V${i + 1}</button>
+                                      `).join('')}
+                                      <span class="sf-yt-watched-meta">${watchedCount}/${t.yt.length} watched</span>
+                                      <button class="sf-v-pill" onclick="window.__sfToggleAddYtForm('${tKey}')" title="Add another YouTube video">+ Add</button>
+                                    </div>
+                                    <div class="sf-yt-bar-right">
+                                      <button class="sf-yt-mark-btn ${activeVid.watched ? 'done' : ''}" onclick="window.__sfToggleVideoWatched(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})">
+                                        ${activeVid.watched ? '✓ Watched' : 'Mark Watched'}
+                                      </button>
+                                      <a class="sf-yt-open-link" href="${esc(activeVid.url)}" target="_blank" rel="noopener">Open on YouTube ↗</a>
+                                      <button class="sf-btn sf-btn-danger" style="padding:3px 7px;font-size:0.72rem;" onclick="window.__sfDeleteInlineYt(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})" title="Remove video">✕</button>
+                                    </div>
+                                  </div>
+
+                                  ${embedBase ? `
+                                    <div class="sf-yt-player-wrap" onclick="window.__sfPlayInlineYt('${tKey}-${vIdx}')">
+                                      ${isPlaying
+                                        ? `<iframe src="${esc(embedBase)}${embedBase.includes('?') ? '&' : '?'}autoplay=1" allowfullscreen allow="autoplay; encrypted-media"></iframe>`
+                                        : `${vidId
+                                            ? `<img src="https://i.ytimg.com/vi/${esc(vidId)}/hqdefault.jpg" alt="YouTube thumbnail" loading="lazy" />`
+                                            : `<div style="width:100%;height:100%;display:grid;place-items:center;color:#94a3b8;font-size:0.85rem;">YouTube Playlist</div>`
+                                          }
+                                           <button class="sf-yt-play-btn" type="button" aria-label="Play video">▶</button>`
+                                      }
+                                    </div>
+                                  ` : ''}
+                                ` : `<div style="font-size:0.82rem;color:#94a3b8;margin-bottom:6px;">Is topic ke liye YouTube link paste karein:</div>`}
+
+                                ${showAddInput ? `
+                                  <form class="sf-yt-add-row" onsubmit="window.__sfAddInlineYt(event, ${subIdx}, ${uIdx}, ${tIdx}, '${tKey}')">
+                                    <input type="url" class="sf-input" style="flex:1;min-width:200px;padding:7px 10px;font-size:0.82rem;" placeholder="Paste YouTube video or playlist link..." required />
+                                    <button type="submit" class="sf-btn sf-btn-primary" style="padding:7px 14px;font-size:0.8rem;">+ Add Video</button>
+                                  </form>
+                                ` : ''}
+                              </div>
+                            ` : ''}
                           </div>
                         </div>
                       `;
@@ -2130,6 +2259,59 @@ Unit 2: Fourier & Laplace Transforms
       saveData(d);
       render();
     }
+  };
+
+  window.__sfToggleYtPanel = tKey => {
+    openYtKey = openYtKey === tKey ? null : tKey;
+    playingYtKey = null;
+    addYtFormKey = null;
+    render();
+  };
+  window.__sfSelectVideo = (tKey, idx) => {
+    activeVideoMap[tKey] = idx;
+    playingYtKey = null;
+    render();
+  };
+  window.__sfToggleAddYtForm = tKey => {
+    addYtFormKey = addYtFormKey === tKey ? null : tKey;
+    render();
+  };
+  window.__sfPlayInlineYt = playKey => {
+    playingYtKey = playKey;
+    render();
+  };
+  window.__sfToggleVideoWatched = (si, ui, ti, vi) => {
+    const d = loadData();
+    const t = normalizeTopic(d[si].units[ui].topics[ti]);
+    if (t.yt[vi]) {
+      t.yt[vi].watched = !t.yt[vi].watched;
+      saveData(d);
+      render();
+    }
+  };
+  window.__sfAddInlineYt = (e, si, ui, ti, tKey) => {
+    e.preventDefault();
+    const input = e.target.querySelector('input');
+    const url = input ? input.value.trim() : '';
+    if (!url) return;
+    const d = loadData();
+    const t = normalizeTopic(d[si].units[ui].topics[ti]);
+    t.yt.push({ url, label: '', watched: false });
+    activeVideoMap[tKey] = t.yt.length - 1;
+    addYtFormKey = null;
+    playingYtKey = null;
+    saveData(d);
+    render();
+  };
+  window.__sfDeleteInlineYt = (si, ui, ti, vi) => {
+    const d = loadData();
+    const t = normalizeTopic(d[si].units[ui].topics[ti]);
+    t.yt.splice(vi, 1);
+    const tKey = `${si}-${ui}-${ti}`;
+    activeVideoMap[tKey] = Math.max(0, Math.min(activeVideoMap[tKey] || 0, t.yt.length - 1));
+    playingYtKey = null;
+    saveData(d);
+    render();
   };
 
   function renderModal() {
