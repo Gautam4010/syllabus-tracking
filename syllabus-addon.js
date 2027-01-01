@@ -698,16 +698,49 @@ Unit 2: Fourier & Laplace Transforms
     }
     .sf-topic-head-line .sf-pills { margin-top: 0; flex-shrink: 0; }
     .sf-yt-panel {
-      margin-top: 12px; padding-top: 10px;
-      border-top: 1px dashed rgba(255,255,255,0.08);
+      margin-top: 12px;
+      padding: 12px;
+      background: #0b0f17;
+      border: 1px solid #222a3a;
+      border-radius: 14px;
     }
     .sf-yt-bar {
-      display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px;
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
     }
-    .sf-yt-pills-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; width: 100%; }
-    .sf-yt-watched-meta { font-size: 0.78rem; color: #94a3b8; font-weight: 600; margin-left: auto; white-space: nowrap; }
-    .sf-yt-bar-right { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
-    .sf-yt-bar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .sf-yt-pills-left {
+      display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
+      width: 100%; overflow-x: auto; padding-bottom: 2px;
+    }
+    .sf-yt-watched-meta {
+      font-size: 0.72rem; color: #94a3b8; font-weight: 600;
+      margin-left: auto; white-space: nowrap; flex-shrink: 0;
+    }
+    .sf-yt-bar-right {
+      display: flex; align-items: center; gap: 8px;
+      width: 100%; flex-wrap: nowrap;
+    }
+    .sf-yt-bar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
+    .sf-yt-mark-btn {
+      background: #141923; color: #e2e8f0; border: 1px solid #334155;
+      padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 600;
+      cursor: pointer; font-family: inherit; white-space: nowrap;
+    }
+    .sf-yt-mark-btn.done { background: rgba(16,185,129,0.14); border-color: #10b981; color: #6ee7b7; }
+    .sf-yt-open-link {
+      color: #f87171; font-size: 0.75rem; font-weight: 700;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 3px;
+      white-space: nowrap; padding: 6px 9px; border-radius: 8px;
+      background: rgba(220,38,38,0.1); border: 1px solid rgba(220,38,38,0.28);
+    }
+    .sf-yt-open-link:hover { background: rgba(220,38,38,0.18); }
+    .sf-yt-player-wrap {
+      position: relative; width: 100%; max-width: 380px;
+      aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
+      background: #000; border: 1px solid #283044; cursor: pointer;
+    }
+    .sf-yt-add-row {
+      display: flex; gap: 6px; margin-top: 10px; max-width: 480px; flex-wrap: nowrap;
+    }
     @media (min-width: 720px) {
       .sf-yt-bar { flex-direction: row; align-items: center; justify-content: space-between; }
       .sf-yt-pills-left, .sf-yt-bar-right { width: auto; }
@@ -2172,8 +2205,8 @@ Unit 2: Fourier & Laplace Transforms
                                         ${activeVid.watched ? '✓ Watched' : 'Mark Watched'}
                                       </button>
                                       <div class="sf-yt-bar-actions">
-                                        <a class="sf-yt-open-link" href="${esc(activeVid.url)}" target="_blank" rel="noopener">Open on YouTube ↗</a>
-                                        <button class="sf-btn sf-btn-danger" style="padding:4px 8px;font-size:0.74rem;" onclick="window.__sfDeleteInlineYt(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})" title="Remove video">✕</button>
+                                        <a class="sf-yt-open-link" href="${esc(activeVid.url)}" target="_blank" rel="noopener">YouTube ↗</a>
+                                        <button class="sf-btn sf-btn-danger" style="padding:5px 8px;font-size:0.74rem;" onclick="window.__sfDeleteInlineYt(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})" title="Remove video">✕</button>
                                       </div>
                                     </div>
                                   </div>
@@ -2194,8 +2227,8 @@ Unit 2: Fourier & Laplace Transforms
 
                                 ${showAddInput ? `
                                   <form class="sf-yt-add-row" onsubmit="window.__sfAddInlineYt(event, ${subIdx}, ${uIdx}, ${tIdx}, '${tKey}')">
-                                    <input type="url" class="sf-input" style="flex:1;min-width:200px;padding:7px 10px;font-size:0.82rem;" placeholder="Paste YouTube video or playlist link..." required />
-                                    <button type="submit" class="sf-btn sf-btn-primary" style="padding:7px 14px;font-size:0.8rem;">+ Add Video</button>
+                                    <input type="url" class="sf-input" style="flex:1;min-width:0;padding:7px 10px;font-size:0.8rem;" placeholder="Paste YouTube link..." required />
+                                    <button type="submit" class="sf-btn sf-btn-primary" style="padding:7px 12px;font-size:0.78rem;white-space:nowrap;flex-shrink:0;">+ Add</button>
                                   </form>
                                 ` : ''}
                               </div>
