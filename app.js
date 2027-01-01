@@ -639,6 +639,17 @@ document.querySelectorAll('[data-sample]').forEach(btn => {
   });
 });
 
+document.getElementById('syllabus-file-input').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  document.getElementById('upload-file-name').textContent = `Uploaded: ${file.name}`;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('syllabus-textarea').value = ev.target.result || '';
+  };
+  reader.readAsText(file);
+});
+
 document.getElementById('parse-syllabus-btn').addEventListener('click', () => {
   const text = document.getElementById('syllabus-textarea').value.trim();
   if (!text) return;

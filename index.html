@@ -140,8 +140,16 @@
       <section id="view-import" class="view">
         <div class="import-panel">
           <div class="import-header">
-            <h2>Send / Paste Your Syllabus</h2>
-            <p>Paste your syllabus below. Our smart parser will automatically detect subjects and topics. You can also load a sample syllabus to try it out.</p>
+            <h2>Send / Upload Your Syllabus</h2>
+            <p>Upload a syllabus file (.txt, .md, .csv) or paste your syllabus below. Our smart parser will automatically detect subjects and topics.</p>
+          </div>
+
+          <div class="upload-box" style="border: 2px dashed var(--border); border-radius: 10px; padding: 16px; text-align: center; background: var(--bg);">
+            <label for="syllabus-file-input" class="btn-primary" style="display:inline-block; cursor:pointer;">
+              📄 Upload Syllabus File (.txt, .md, .csv)
+            </label>
+            <input type="file" id="syllabus-file-input" accept=".txt,.md,.csv,.text" hidden />
+            <div id="upload-file-name" style="margin-top:8px; font-size:0.82rem; color:var(--text-muted);">No file chosen</div>
           </div>
 
           <div class="sample-buttons">
