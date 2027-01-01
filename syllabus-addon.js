@@ -267,9 +267,17 @@ Unit 2: Fourier & Laplace Transforms
   function authMenuItemHtml() {
     if (fbUser) {
       const name = fbUser.displayName || fbUser.email || 'User';
+      const initial = (name[0] || 'U').toUpperCase();
       return `
-        <button class="sf-menu-item" onclick="window.__sfOpenProfileModal()">
-          <span>👤 ${esc(name.split(' ')[0])} (Profile)</span>
+        <button class="sf-menu-item" onclick="window.__sfOpenProfileModal()" style="padding:8px 10px;">
+          <span style="display:inline-flex;align-items:center;gap:9px;min-width:0;">
+            ${fbUser.photoURL
+              ? `<img src="${esc(fbUser.photoURL)}" referrerpolicy="no-referrer" alt="${esc(initial)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid #dc2626;flex-shrink:0;" /><span style="width:28px;height:28px;border-radius:50%;background:#dc2626;color:#fff;font-size:0.78rem;font-weight:800;display:none;place-items:center;flex-shrink:0;">${esc(initial)}</span>`
+              : `<span style="width:28px;height:28px;border-radius:50%;background:#dc2626;color:#fff;font-size:0.78rem;font-weight:800;display:grid;place-items:center;flex-shrink:0;">${esc(initial)}</span>`
+            }
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;">${esc(name.split(' ')[0])}</span>
+          </span>
+          <span style="font-size:0.72rem;color:#94a3b8;">Profile</span>
         </button>
         <div class="sf-menu-sep"></div>
       `;
@@ -283,18 +291,6 @@ Unit 2: Fourier & Laplace Transforms
   }
 
   function authPillHtml() {
-    if (fbUser) {
-      const name = fbUser.displayName || fbUser.email || 'User';
-      const initial = (name[0] || 'U').toUpperCase();
-      return `
-        <button class="sf-auth-avatar-btn" onclick="window.__sfOpenProfileModal()" title="${esc(name)}">
-          ${fbUser.photoURL
-            ? `<img src="${esc(fbUser.photoURL)}" referrerpolicy="no-referrer" alt="${esc(initial)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" /><span class="sf-avatar-fallback" style="display:none;">${esc(initial)}</span>`
-            : `<span class="sf-avatar-fallback">${esc(initial)}</span>`
-          }
-        </button>
-      `;
-    }
     return '';
   }
 
