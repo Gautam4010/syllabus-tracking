@@ -225,6 +225,205 @@ Unit 2: Fourier & Laplace Transforms
     .sf-list-item a { color: #60a5fa; text-decoration: none; word-break: break-all; }
     .sf-list-item a:hover { text-decoration: underline; }
     .sf-embed { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; margin-top: 8px; }
+
+    /* ===== KILLER HOME PAGE STYLES ===== */
+    .sf-home-wrap {
+      position: relative;
+      min-height: 100vh;
+      max-width: 1120px;
+      margin: -20px auto -48px;
+      padding: 0 20px 64px;
+      overflow: hidden;
+    }
+    .sf-bg-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(225, 29, 72, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 82%, rgba(16, 185, 129, 0.12), transparent 45%);
+    }
+    .sf-home-content { position: relative; z-index: 1; }
+    .sf-navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 18px 0; margin-bottom: 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      flex-wrap: wrap; gap: 12px;
+    }
+    .sf-brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+    .sf-brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #e11d48);
+      display: grid; place-items: center; font-size: 1.1rem;
+      box-shadow: 0 6px 20px rgba(99,102,241,0.4);
+    }
+    .sf-nav-actions { display: flex; gap: 10px; align-items: center; }
+    .sf-hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+      padding: 28px 0 56px;
+    }
+    .sf-hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(99,102,241,0.14);
+      border: 1px solid rgba(99,102,241,0.35);
+      color: #c7d2fe; font-size: 0.78rem; font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .sf-hero-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+    }
+    .sf-hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2.1rem, 4.6vw, 3.45rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+    .sf-gradient-text {
+      background: linear-gradient(135deg, #818cf8 0%, #c084fc 45%, #fb7185 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .sf-hero p {
+      margin: 0 0 28px;
+      color: #94a3b8;
+      font-size: 1.02rem;
+      line-height: 1.65;
+      max-width: 520px;
+    }
+    .sf-hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .sf-cta-main {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff; border: none; border-radius: 12px;
+      padding: 14px 24px; font-size: 0.96rem; font-weight: 700;
+      cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 10px 30px rgba(99,102,241,0.42);
+    }
+    .sf-cta-main:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(99,102,241,0.55); }
+    .sf-cta-ghost {
+      background: rgba(255,255,255,0.05); color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 12px;
+      padding: 13px 20px; font-size: 0.94rem; font-weight: 600;
+      cursor: pointer; transition: 0.15s ease;
+    }
+    .sf-cta-ghost:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.28); }
+    .sf-hero-stats {
+      display: flex; gap: 24px; margin-top: 28px; flex-wrap: wrap;
+      padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .sf-hero-stat strong { display: block; font-size: 1.35rem; font-weight: 800; color: #fff; }
+    .sf-hero-stat span { font-size: 0.78rem; color: #94a3b8; }
+
+    .sf-mockup-stage { position: relative; padding: 12px 0; }
+    .sf-mockup-card {
+      background: linear-gradient(180deg, rgba(24,30,44,0.95), rgba(15,20,31,0.95));
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 22px; padding: 22px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.6), 0 0 0 1px rgba(99,102,241,0.15);
+      animation: sfFloat 5s ease-in-out infinite;
+    }
+    @keyframes sfFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .sf-mockup-topic {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 10px;
+      background: rgba(12,15,23,0.75); border: 1px solid rgba(255,255,255,0.06);
+      margin-top: 8px; font-size: 0.82rem;
+    }
+    .sf-float-chip {
+      position: absolute;
+      padding: 8px 13px; border-radius: 999px;
+      background: rgba(20,25,35,0.95);
+      border: 1px solid rgba(255,255,255,0.14);
+      font-size: 0.76rem; font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+    }
+    .sf-chip-1 { top: -6px; right: -8px; color: #fca5a5; }
+    .sf-chip-2 { bottom: -10px; left: -10px; color: #fde68a; }
+
+    .sf-section-title { text-align: center; margin: 16px 0 32px; }
+    .sf-section-title span {
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #818cf8;
+    }
+    .sf-section-title h2 {
+      margin: 8px 0 10px; font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 800; letter-spacing: -0.02em;
+    }
+    .sf-section-title p { margin: 0 auto; max-width: 560px; color: #94a3b8; font-size: 0.94rem; }
+
+    .sf-features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 56px;
+    }
+    .sf-feat-card {
+      background: rgba(20,25,35,0.72);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px; padding: 22px;
+      backdrop-filter: blur(8px);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .sf-feat-card:hover { transform: translateY(-4px); border-color: rgba(99,102,241,0.5); }
+    .sf-feat-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 1.3rem;
+      background: rgba(99,102,241,0.14); border: 1px solid rgba(99,102,241,0.28);
+      margin-bottom: 14px;
+    }
+    .sf-feat-card h3 { margin: 0 0 8px; font-size: 1.02rem; font-weight: 700; }
+    .sf-feat-card p { margin: 0; font-size: 0.85rem; color: #94a3b8; line-height: 1.55; }
+
+    .sf-steps-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 16px; margin-bottom: 56px;
+    }
+    .sf-step-card {
+      background: rgba(15,20,31,0.78);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px; padding: 22px;
+    }
+    .sf-step-num {
+      font-size: 0.78rem; font-weight: 800; color: #10b981;
+      letter-spacing: 0.08em; margin-bottom: 10px;
+    }
+    .sf-step-card h4 { margin: 0 0 6px; font-size: 1rem; font-weight: 700; }
+    .sf-step-card p { margin: 0; font-size: 0.84rem; color: #94a3b8; line-height: 1.5; }
+
+    .sf-banner-cta {
+      background: linear-gradient(135deg, rgba(99,102,241,0.22), rgba(225,29,72,0.16));
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 24px; padding: 38px 24px; text-align: center;
+      margin-bottom: 32px;
+    }
+    .sf-banner-cta h2 { margin: 0 0 10px; font-size: clamp(1.4rem, 2.8vw, 2rem); font-weight: 800; }
+    .sf-banner-cta p { margin: 0 auto 22px; max-width: 500px; color: #cbd5e1; font-size: 0.94rem; }
+    .sf-home-footer {
+      text-align: center; font-size: 0.8rem; color: #64748b;
+      padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    @media (max-width: 860px) {
+      .sf-hero { grid-template-columns: 1fr; padding-top: 10px; gap: 36px; }
+      .sf-features-grid, .sf-steps-grid { grid-template-columns: 1fr; }
+      .sf-float-chip { position: static; display: inline-block; margin-top: 10px; margin-right: 8px; }
+    }
   `;
   document.head.appendChild(style);
 
@@ -236,6 +435,7 @@ Unit 2: Fourier & Laplace Transforms
   rootApp.id = 'sf-custom-root';
   document.body.appendChild(rootApp);
 
+  let currentView = 'home'; // 'home' | 'upload' | 'subjects' | 'detail'
   let activeSubjectIndex = null;
   let modalState = null; // { type: 'yt'|'doubt'|'bm', si, ui, ti }
 
@@ -509,14 +709,213 @@ Unit 2: Fourier & Laplace Transforms
 
   function render() {
     const data = loadData();
-    if (!data.length) {
-      renderUploadScreen(false);
+    if (currentView === 'home') {
+      renderHomePage(data);
+    } else if (currentView === 'upload') {
+      renderUploadScreen(true);
     } else if (activeSubjectIndex !== null && data[activeSubjectIndex]) {
       renderSubjectDetail(data[activeSubjectIndex], activeSubjectIndex);
-    } else {
+    } else if (data.length) {
       renderSubjectsGrid(data);
+    } else {
+      currentView = 'home';
+      renderHomePage(data);
     }
     renderModal();
+  }
+
+  function renderHomePage(data) {
+    const totalSubs = data.length;
+    const allTopics = data.flatMap(s => s.units.flatMap(u => u.topics.map(normalizeTopic)));
+    const totalTopics = allTopics.length;
+    const doneTopics = allTopics.filter(t => t.done).length;
+    const pct = totalTopics ? Math.round((doneTopics / totalTopics) * 100) : 0;
+    const ytTotal = allTopics.reduce((acc, t) => acc + t.yt.length, 0);
+
+    rootApp.innerHTML = `
+      <div class="sf-bg-glow"></div>
+      <div class="sf-home-wrap">
+        <div class="sf-home-content">
+          <!-- Glass Navbar -->
+          <nav class="sf-navbar">
+            <div class="sf-brand" id="sf-home-logo">
+              <div class="sf-brand-icon">📚</div>
+              <span>Syllabus<span style="color:#818cf8;">Flow</span></span>
+            </div>
+            <div class="sf-nav-actions">
+              ${totalSubs > 0 ? `<button class="sf-btn" id="sf-nav-subjects">My Subjects (${totalSubs})</button>` : ''}
+              <button class="sf-btn sf-btn-primary" id="sf-nav-upload">📤 Upload Syllabus</button>
+            </div>
+          </nav>
+
+          <!-- Hero Section -->
+          <section class="sf-hero">
+            <div>
+              <div class="sf-hero-badge">
+                <span class="sf-hero-dot"></span>
+                <span>Smart PDF • Word • YouTube • Doubt Tracker</span>
+              </div>
+              <h1>
+                Turn Any Syllabus Into a
+                <span class="sf-gradient-text">Trackable Study Roadmap.</span>
+              </h1>
+              <p>
+                Apna college ya exam syllabus PDF, Word (.docx), ya text mein upload karein. Unit-wise topics alag karein, har topic ke neeche YouTube lectures add karein, doubts track karein, aur important questions bookmark karein.
+              </p>
+              <div class="sf-hero-ctas">
+                <button class="sf-cta-main" id="sf-hero-upload">📤 Upload Your Syllabus →</button>
+                ${totalSubs > 0
+                  ? `<button class="sf-cta-ghost" id="sf-hero-open">Open My Syllabus (${pct}%)</button>`
+                  : `<button class="sf-cta-ghost" id="sf-hero-demo">✨ Try Live Demo</button>`
+                }
+              </div>
+              <div class="sf-hero-stats">
+                <div class="sf-hero-stat">
+                  <strong>${totalSubs > 0 ? totalSubs : 'PDF/DOCX'}</strong>
+                  <span>${totalSubs > 0 ? 'Saved Subjects' : 'Auto Text Extraction'}</span>
+                </div>
+                <div class="sf-hero-stat">
+                  <strong>${totalSubs > 0 ? `${doneTopics}/${totalTopics}` : 'Unit-Wise'}</strong>
+                  <span>${totalSubs > 0 ? 'Topics Completed' : 'Clean Separation'}</span>
+                </div>
+                <div class="sf-hero-stat">
+                  <strong>${totalSubs > 0 ? ytTotal : '100% Free'}</strong>
+                  <span>${totalSubs > 0 ? 'Saved YouTube Links' : 'Auto-Saved Locally'}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Floating Interactive Preview -->
+            <div class="sf-mockup-stage">
+              <div class="sf-float-chip sf-chip-1">📺 Inline YouTube Player</div>
+              <div class="sf-mockup-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <span class="sf-code-badge">MA-301</span>
+                  <span class="sf-pct-pill sf-pct-mid">65%</span>
+                </div>
+                <h3 style="margin:0 0 6px;font-size:1.15rem;font-weight:700;">Probability, Statistics &amp; Queuing Theory</h3>
+                <div style="font-size:0.8rem;color:#94a3b8;margin-bottom:12px;">
+                  3 Units &bull; 13/20 Topics &bull; <span style="color:#f87171;">11 Videos</span> &bull; <span style="color:#fbbf24;">4 Starred</span>
+                </div>
+                <div class="sf-track" style="margin-bottom:14px;">
+                  <div class="sf-fill" style="width:65%;"></div>
+                </div>
+                <div class="sf-mockup-topic">
+                  <span>✅ Introduction to Probability</span>
+                  <span style="color:#fca5a5;font-size:0.74rem;font-weight:700;">YT (2)</span>
+                </div>
+                <div class="sf-mockup-topic">
+                  <span>✅ Random Variables &amp; PDF</span>
+                  <span style="color:#fbbf24;font-size:0.76rem;">★</span>
+                </div>
+                <div class="sf-mockup-topic">
+                  <span>⬜ Poisson &amp; Normal Distribution</span>
+                  <span style="color:#a78bfa;font-size:0.74rem;">? (1)</span>
+                </div>
+              </div>
+              <div class="sf-float-chip sf-chip-2">⭐ Bookmarks &amp; Doubts</div>
+            </div>
+          </section>
+
+          <!-- Features Section -->
+          <div class="sf-section-title">
+            <span>Powerful Features</span>
+            <h2>Everything You Need To Crack Your Exams</h2>
+            <p>PDF se lekar exam revision tak — poora study workflow ek single fast workspace mein.</p>
+          </div>
+          <div class="sf-features-grid">
+            <div class="sf-feat-card">
+              <div class="sf-feat-icon">📄</div>
+              <h3>PDF, Word &amp; TXT Upload</h3>
+              <p>Direct syllabus PDF ya .docx file upload karein. Reference Books aur Text Books automatically skip ho jaate hain.</p>
+            </div>
+            <div class="sf-feat-card">
+              <div class="sf-feat-icon">🧩</div>
+              <h3>Manual Unit-Wise Paste</h3>
+              <p>Extracted text se copy karke seedha Unit 1, Unit 2, Unit 3 mein paste karein — brackets aur wrapped lines cleanly merge hongi.</p>
+            </div>
+            <div class="sf-feat-card">
+              <div class="sf-feat-icon">📺</div>
+              <h3>YouTube Links &amp; Preview</h3>
+              <p>Har topic ke neeche apna favorite YouTube lecture ya playlist link save karein aur modal mein inline watch karein.</p>
+            </div>
+            <div class="sf-feat-card">
+              <div class="sf-feat-icon">📊</div>
+              <h3>Real-Time Progress Tracking</h3>
+              <p>Har topic checkbox ke saath unit-wise aur subject-wise percentage bars live update hote hain.</p>
+            </div>
+            <div class="sf-feat-card">
+              <div class="sf-feat-icon">❓</div>
+              <h3>Topic-Wise Doubt Tracker</h3>
+              <p>Padhte waqt jo bhi doubt aaye usi topic ke <code>?</code> button mein likhein aur solve hone par Resolved mark karein.</p>
+            </div>
+            <div class="sf-feat-card">
+              <div class="sf-feat-icon">⭐</div>
+              <h3>Important Questions &amp; Backup</h3>
+              <p>Har topic ke important questions star/bookmark karein. JSON Export ke saath data hamesha safe rakhein.</p>
+            </div>
+          </div>
+
+          <!-- How It Works -->
+          <div class="sf-section-title">
+            <span>How It Works</span>
+            <h2>3 Simple Steps Mein Ready</h2>
+          </div>
+          <div class="sf-steps-grid">
+            <div class="sf-step-card">
+              <div class="sf-step-num">STEP 01</div>
+              <h4>Upload Your Syllabus</h4>
+              <p>Apna PDF, Word (.docx), TXT file drag &amp; drop karein ya text paste karein.</p>
+            </div>
+            <div class="sf-step-card">
+              <div class="sf-step-num">STEP 02</div>
+              <h4>Separate Unit-Wise</h4>
+              <p>Auto-preview mein edit karein ya manual Unit-Wise boxes mein copy-paste karke clean save karein.</p>
+            </div>
+            <div class="sf-step-card">
+              <div class="sf-step-num">STEP 03</div>
+              <h4>Track, Watch &amp; Master</h4>
+              <p>YouTube lectures add karein, doubts note karein, important Qs bookmark karein aur 100% complete karein.</p>
+            </div>
+          </div>
+
+          <!-- Bottom CTA -->
+          <div class="sf-banner-cta">
+            <h2>Ready to organize your entire semester?</h2>
+            <p>Koi signup nahi, koi clutter nahi. Apna syllabus upload karein aur turant tracking start karein.</p>
+            <button class="sf-cta-main" id="sf-bottom-upload">📤 Upload Syllabus Now →</button>
+          </div>
+
+          <footer class="sf-home-footer">
+            SyllabusFlow &bull; Smart Syllabus &amp; Study Tracker &bull; Saved privately in your browser
+          </footer>
+        </div>
+      </div>
+    `;
+
+    const goUpload = () => { currentView = 'upload'; activeSubjectIndex = null; render(); };
+    const goSubjects = () => { currentView = 'subjects'; activeSubjectIndex = null; render(); };
+
+    document.getElementById('sf-nav-upload').onclick = goUpload;
+    document.getElementById('sf-hero-upload').onclick = goUpload;
+    document.getElementById('sf-bottom-upload').onclick = goUpload;
+
+    const navSubs = document.getElementById('sf-nav-subjects');
+    if (navSubs) navSubs.onclick = goSubjects;
+
+    const heroOpen = document.getElementById('sf-hero-open');
+    if (heroOpen) heroOpen.onclick = goSubjects;
+
+    const heroDemo = document.getElementById('sf-hero-demo');
+    if (heroDemo) {
+      heroDemo.onclick = () => {
+        const demo = parseSyllabus(SAMPLE_SYLLABUS);
+        saveData(demo);
+        currentView = 'subjects';
+        activeSubjectIndex = null;
+        render();
+      };
+    }
   }
 
   function renderUploadScreen(showBack) {
@@ -570,6 +969,7 @@ Unit 2: Fourier & Laplace Transforms
     if (showBack) {
       document.getElementById('sf-back-btn').onclick = () => {
         activeSubjectIndex = null;
+        currentView = loadData().length ? 'subjects' : 'home';
         render();
       };
     }
@@ -696,6 +1096,7 @@ Unit 2: Fourier & Laplace Transforms
       }
 
       saveData([...loadData(), { code, name, units }]);
+      currentView = 'subjects';
       activeSubjectIndex = null;
       render();
     };
@@ -752,6 +1153,7 @@ Unit 2: Fourier & Laplace Transforms
         .filter(s => s.units.length > 0);
       if (!cleaned.length) return;
       saveData([...loadData(), ...cleaned]);
+      currentView = 'subjects';
       activeSubjectIndex = null;
       render();
     };
@@ -793,6 +1195,7 @@ Unit 2: Fourier & Laplace Transforms
         <div class="sf-header">
           <h2>📚 Your Syllabus</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="sf-btn" id="sf-go-home-btn">🏠 Home</button>
             <button class="sf-btn sf-btn-primary" id="sf-add-more-btn">+ Upload More</button>
             <button class="sf-btn" id="sf-export-btn" title="Export Backup">Export</button>
             <button class="sf-btn sf-btn-danger" id="sf-clear-btn" title="Clear All">Clear</button>
@@ -835,7 +1238,8 @@ Unit 2: Fourier & Laplace Transforms
       </div>
     `;
 
-    document.getElementById('sf-add-more-btn').onclick = () => renderUploadScreen(true);
+    document.getElementById('sf-go-home-btn').onclick = () => { currentView = 'home'; render(); };
+    document.getElementById('sf-add-more-btn').onclick = () => { currentView = 'upload'; render(); };
     document.getElementById('sf-export-btn').onclick = () => {
       const blob = new Blob([JSON.stringify(loadData(), null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
