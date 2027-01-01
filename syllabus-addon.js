@@ -38,6 +38,32 @@ Unit 2: Fourier & Laplace Transforms
     localStorage.setItem(SYLLABUS_KEY, JSON.stringify(data));
   }
 
+  function openConfirmDialog({ icon = '🗑', title = 'Are you sure?', message = '', confirmLabel = 'Confirm', onConfirm }) {
+    const old = document.getElementById('sf-confirm-overlay');
+    if (old) old.remove();
+    const ov = document.createElement('div');
+    ov.id = 'sf-confirm-overlay';
+    ov.className = 'sf-modal-overlay';
+    ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    ov.innerHTML = `
+      <div class="sf-modal" style="max-width:370px;text-align:center;padding:26px 22px;">
+        <div style="width:52px;height:52px;border-radius:16px;background:rgba(220,38,38,0.14);border:1px solid rgba(220,38,38,0.38);display:grid;place-items:center;font-size:1.5rem;margin:0 auto 14px;">${icon}</div>
+        <h3 style="margin:0 0 8px;font-size:1.15rem;font-weight:700;">${esc(title)}</h3>
+        <p style="margin:0 0 22px;font-size:0.86rem;color:#94a3b8;line-height:1.5;">${message}</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="sf-btn" id="sf-dlg-cancel" style="padding:10px;">Cancel</button>
+          <button class="sf-btn sf-btn-primary" id="sf-dlg-ok" style="padding:10px;">${esc(confirmLabel)}</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(ov);
+    document.getElementById('sf-dlg-cancel').onclick = () => ov.remove();
+    document.getElementById('sf-dlg-ok').onclick = () => {
+      ov.remove();
+      if (typeof onConfirm === 'function') onConfirm();
+    };
+  }
+
   function esc(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
@@ -1487,12 +1513,20 @@ Unit 2: Fourier & Laplace Transforms
       const hmClr = document.getElementById('sf-hm-clear');
       if (hmClr) hmClr.onclick = () => {
         menuOpen = false;
-        if (confirm('Saara uploaded syllabus aur progress clear karna hai?')) {
-          saveData([]);
-          activeSubjectIndex = null;
-          selectedSemester = 'all';
-        }
         render();
+        openConfirmDialog({
+          icon: '⚠️',
+          title: 'Clear All Data?',
+          message: 'Saara uploaded syllabus, subjects, YouTube links, doubts aur progress permanently delete ho jayega.',
+          confirmLabel: 'Clear Everything',
+          onConfirm: () => {
+            saveData([]);
+            activeSubjectIndex = null;
+            selectedSemester = 'all';
+            currentView = 'home';
+            render();
+          }
+        });
       };
       setTimeout(() => {
         const closeOutside = ev => {
@@ -2039,14 +2073,20 @@ Unit 2: Fourier & Laplace Transforms
       };
       document.getElementById('sf-clear-btn').onclick = () => {
         menuOpen = false;
-        if (confirm('Saara uploaded syllabus aur progress clear karna hai?')) {
-          saveData([]);
-          activeSubjectIndex = null;
-          selectedSemester = 'all';
-          render();
-        } else {
-          render();
-        }
+        render();
+        openConfirmDialog({
+          icon: '⚠️',
+          title: 'Clear All Data?',
+          message: 'Saara uploaded syllabus, subjects, YouTube links, doubts aur progress permanently delete ho jayega.',
+          confirmLabel: 'Clear Everything',
+          onConfirm: () => {
+            saveData([]);
+            activeSubjectIndex = null;
+            selectedSemester = 'all';
+            currentView = 'home';
+            render();
+          }
+        });
       };
 
       setTimeout(() => {
@@ -2422,13 +2462,22 @@ Unit 2: Fourier & Laplace Transforms
     render();
   };
   window.__sfResetSubjectProgress = si => {
-    if (!confirm('Is subject ke saare checkboxes reset karne hain? (YouTube, Doubts & Bookmarks safe rahenge)')) return;
-    const d = loadData();
-    if (d[si]) {
-      d[si].units.forEach(u => u.topics.forEach(t => { t.done = false; }));
-      saveData(d);
-      render();
-    }
+    const d0 = loadData();
+    const sName = d0[si] ? esc(d0[si].name) : 'this subject';
+    openConfirmDialog({
+      icon: '↺',
+      title: 'Reset Subject Progress?',
+      message: `<b style="color:#e2e8f0;">${sName}</b> ke saare checkboxes reset ho jayenge. YouTube links, doubts &amp; bookmarks safe rahenge.`,
+      confirmLabel: 'Reset Progress',
+      onConfirm: () => {
+        const d = loadData();
+        if (d[si]) {
+          d[si].units.forEach(u => u.topics.forEach(t => { t.done = false; }));
+          saveData(d);
+          render();
+        }
+      }
+    });
   };
 
   window.__sfToggleYtPanel = tKey => {
@@ -2726,11 +2775,20 @@ Unit 2: Fourier & Laplace Transforms
   window.__sfOpenSubject = idx => { activeSubjectIndex = idx; render(); };
   window.__sfBackToGrid = () => { activeSubjectIndex = null; currentView = 'subjects'; render(); };
   window.__sfDeleteSubject = idx => {
-    if (!confirm('Is subject ko delete karna hai?')) return;
-    const data = loadData();
-    data.splice(idx, 1);
-    saveData(data);
-    render();
+    const d0 = loadData();
+    const sName = d0[idx] ? esc(d0[idx].name) : 'this subject';
+    openConfirmDialog({
+      icon: '🗑',
+      title: 'Delete Subject?',
+      message: `<b style="color:#e2e8f0;">${sName}</b> aur uske saare units, videos, doubts aur bookmarks delete ho jayenge.`,
+      confirmLabel: 'Delete Subject',
+      onConfirm: () => {
+        const data = loadData();
+        data.splice(idx, 1);
+        saveData(data);
+        render();
+      }
+    });
   };
   window.__sfToggleUnit = (si, ui) => {
     const data = loadData();
