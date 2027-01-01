@@ -64,6 +64,119 @@ Unit 2: Fourier & Laplace Transforms
     return null;
   }
 
+  // ===== AUTO YOUTUBE DURATION FETCHER (NO API KEY NEEDED) =====
+  const DUR_CACHE_KEY = 'sf_yt_dur_cache_v1';
+  const durPending = new Set();
+  const durQueue = [];
+  let durBusy = false;
+  let ytApiReady = false;
+  let ytApiLoading = false;
+
+  function loadDurCache() {
+    try { return JSON.parse(localStorage.getItem(DUR_CACHE_KEY) || '{}'); } catch { return {}; }
+  }
+  function saveDurCache(cache) {
+    try { localStorage.setItem(DUR_CACHE_KEY, JSON.stringify(cache)); } catch {}
+  }
+  function formatDur(secs) {
+    const s = Math.floor(Number(secs) || 0);
+    if (s <= 0) return '';
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    const pad = n => String(n).padStart(2, '0');
+    return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
+  }
+  function getCachedDuration(videoId) {
+    if (!videoId) return '';
+    const cache = loadDurCache();
+    return cache[videoId] || '';
+  }
+  function ensureYtApi(cb) {
+    if (ytApiReady && window.YT && window.YT.Player) { cb(); return; }
+    if (!ytApiLoading) {
+      ytApiLoading = true;
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        ytApiReady = true;
+        if (typeof prev === 'function') prev();
+        processDurQueue();
+      };
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+  }
+  function processDurQueue() {
+    if (durBusy || !durQueue.length) return;
+    if (!ytApiReady || !window.YT || !window.YT.Player) {
+      ensureYtApi(processDurQueue);
+      return;
+    }
+    const videoId = durQueue.shift();
+    durBusy = true;
+    const holder = document.createElement('div');
+    holder.style.cssText = 'position:fixed;width:1px;height:1px;left:-9999px;top:-9999px;opacity:0;pointer-events:none;';
+    const inner = document.createElement('div');
+    const domId = 'sf-yt-probe-' + videoId + '-' + Math.random().toString(36).slice(2, 6);
+    inner.id = domId;
+    holder.appendChild(inner);
+    document.body.appendChild(holder);
+
+    let finished = false;
+    const cleanup = (player) => {
+      if (finished) return;
+      finished = true;
+      try { if (player && player.destroy) player.destroy(); } catch {}
+      holder.remove();
+      durBusy = false;
+      setTimeout(processDurQueue, 80);
+    };
+    const timer = setTimeout(() => cleanup(null), 9000);
+    try {
+      new window.YT.Player(domId, {
+        videoId,
+        width: '1',
+        height: '1',
+        playerVars: { autoplay: 0, controls: 0, rel: 0, modestbranding: 1 },
+        events: {
+          onReady: ev => {
+            try {
+              const dur = ev.target.getDuration();
+              const formatted = formatDur(dur);
+              if (formatted) {
+                const c = loadDurCache();
+                c[videoId] = formatted;
+                saveDurCache(c);
+                // Live-update any visible badge with this videoId without resetting scroll/iframe
+                document.querySelectorAll(`[data-dur-id="${videoId}"]`).forEach(el => {
+                  el.textContent = formatted;
+                  el.style.display = 'inline-block';
+                });
+              }
+            } catch {}
+            clearTimeout(timer);
+            cleanup(ev.target);
+          },
+          onError: ev => {
+            clearTimeout(timer);
+            cleanup(ev.target);
+          }
+        }
+      });
+    } catch {
+      clearTimeout(timer);
+      cleanup(null);
+    }
+  }
+  function queueAutoDuration(videoId) {
+    if (!videoId) return;
+    if (getCachedDuration(videoId) || durPending.has(videoId)) return;
+    durPending.add(videoId);
+    durQueue.push(videoId);
+    ensureYtApi(processDurQueue);
+  }
+
   function getYouTubeEmbedUrl(url) {
     try {
       const u = new URL(url);
@@ -2163,6 +2276,10 @@ Unit 2: Fourier & Laplace Transforms
                       const activeVid = t.yt[vIdx];
                       const watchedCount = t.yt.filter(v => v.watched).length;
                       const vidId = activeVid ? getYouTubeId(activeVid.url) : null;
+                      const autoDur = vidId ? (getCachedDuration(vidId) || activeVid.duration || '') : '';
+                      if (isYtOpen && vidId && !autoDur) {
+                        setTimeout(() => queueAutoDuration(vidId), 50);
+                      }
                       const embedBase = activeVid ? getYouTubeEmbedUrl(activeVid.url) : null;
                       const isPlaying = playingYtKey === `${tKey}-${vIdx}`;
                       const showAddInput = t.yt.length === 0 || addYtFormKey === tKey;
@@ -2210,7 +2327,7 @@ Unit 2: Fourier & Laplace Transforms
                                           : `<div style="width:100%;height:100%;display:grid;place-items:center;color:#94a3b8;font-size:0.85rem;">YouTube Playlist</div>`
                                         }
                                          <button class="sf-yt-play-btn" type="button" aria-label="Play video">▶</button>
-                                         ${activeVid.duration ? `<span class="sf-yt-duration">${esc(activeVid.duration)}</span>` : ''}`
+                                         <span class="sf-yt-duration" data-dur-id="${esc(vidId || '')}" style="display:${autoDur ? 'inline-block' : 'none'};">${esc(autoDur)}</span>`
                                     }
                                   </div>
                                 ` : ''}
@@ -2218,9 +2335,6 @@ Unit 2: Fourier & Laplace Transforms
                                 <div class="sf-yt-action-bar">
                                   <button class="sf-yt-mark-btn ${activeVid.watched ? 'done' : ''}" onclick="window.__sfToggleVideoWatched(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})">
                                     ${activeVid.watched ? '✓ Watched' : 'Mark Watched'}
-                                  </button>
-                                  <button class="sf-btn" style="padding:6px 9px;font-size:0.74rem;flex-shrink:0;" onclick="window.__sfSetVideoDuration(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})" title="Set video timing">
-                                    ⏱ ${activeVid.duration ? esc(activeVid.duration) : 'Time'}
                                   </button>
                                   <a class="sf-yt-open-link" href="${esc(activeVid.url)}" target="_blank" rel="noopener">YouTube ↗</a>
                                   <button class="sf-btn sf-btn-danger" style="padding:6px 10px;font-size:0.76rem;flex-shrink:0;" onclick="window.__sfDeleteInlineYt(${subIdx}, ${uIdx}, ${tIdx}, ${vIdx})" title="Remove video">✕</button>
@@ -2230,7 +2344,6 @@ Unit 2: Fourier & Laplace Transforms
                               ${showAddInput ? `
                                 <form class="sf-yt-add-row" onsubmit="window.__sfAddInlineYt(event, ${subIdx}, ${uIdx}, ${tIdx}, '${tKey}')">
                                   <input type="url" class="sf-input" name="yturl" style="flex:1;min-width:0;padding:7px 10px;font-size:0.8rem;" placeholder="Paste YouTube link..." required />
-                                  <input type="text" class="sf-input" name="ytdur" style="width:74px;padding:7px 8px;font-size:0.78rem;flex-shrink:0;" placeholder="52:09" />
                                   <button type="submit" class="sf-btn sf-btn-primary" style="padding:7px 12px;font-size:0.78rem;white-space:nowrap;flex-shrink:0;">+ Add</button>
                                 </form>
                               ` : ''}
