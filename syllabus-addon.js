@@ -781,20 +781,41 @@ Unit 2: Fourier & Laplace Transforms
     const doneTopics = allTopics.filter(t => t.done).length;
     const pct = totalTopics ? Math.round((doneTopics / totalTopics) * 100) : 0;
     const ytTotal = allTopics.reduce((acc, t) => acc + t.yt.length, 0);
+    const openDoubtsTotal = allTopics.reduce((acc, t) => acc + t.doubts.filter(d => !d.resolved).length, 0);
+    const starredTotal = allTopics.filter(t => t.bookmarked || t.questions.length).length;
 
     rootApp.innerHTML = `
       <div class="sf-bg-glow"></div>
       <div class="sf-home-wrap">
         <div class="sf-home-content">
           <!-- Glass Navbar -->
-          <nav class="sf-navbar">
+          <nav class="sf-navbar" style="flex-wrap:nowrap;">
             <div class="sf-brand" id="sf-home-logo">
               <div class="sf-brand-icon">📚</div>
               <span>Syllabus<span style="color:#818cf8;">Flow</span></span>
             </div>
-            <div class="sf-nav-actions">
-              ${totalSubs > 0 ? `<button class="sf-btn" id="sf-nav-subjects">My Subjects (${totalSubs})</button>` : ''}
-              <button class="sf-btn sf-btn-primary" id="sf-nav-upload">📤 Upload Syllabus</button>
+            <div class="sf-nav-actions" style="flex-shrink:0;">
+              <button class="sf-btn sf-btn-primary" id="sf-nav-upload" style="padding:8px 12px;font-size:0.82rem;">+ Upload</button>
+              <div class="sf-menu-wrap">
+                <button class="sf-dots-btn" id="sf-home-dots-btn" title="Menu" aria-label="Menu">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
+                </button>
+                ${menuOpen ? `
+                  <div class="sf-dropdown">
+                    ${totalSubs > 0 ? `<button class="sf-menu-item" id="sf-hm-subjects"><span>🎓 My Subjects</span><span class="sf-menu-badge">${totalSubs}</span></button>` : ''}
+                    <button class="sf-menu-item" id="sf-hm-upload"><span>📤 Upload Syllabus</span></button>
+                    <button class="sf-menu-item" id="sf-hm-doubts"><span>❓ All Doubts</span><span class="sf-menu-badge">${openDoubtsTotal}</span></button>
+                    <button class="sf-menu-item" id="sf-hm-bookmarks"><span>⭐ Bookmarked Qs</span><span class="sf-menu-badge">${starredTotal}</span></button>
+                    <div class="sf-menu-sep"></div>
+                    <label class="sf-menu-item" style="cursor:pointer;">
+                      <span>📥 Import JSON</span>
+                      <input type="file" id="sf-hm-import" accept=".json" hidden />
+                    </label>
+                    <button class="sf-menu-item" id="sf-hm-export"><span>💾 Export JSON</span></button>
+                    ${totalSubs > 0 ? `<div class="sf-menu-sep"></div><button class="sf-menu-item danger" id="sf-hm-clear"><span>🗑 Clear All Data</span></button>` : ''}
+                  </div>
+                ` : ''}
+              </div>
             </div>
           </nav>
 
@@ -943,15 +964,80 @@ Unit 2: Fourier & Laplace Transforms
       </div>
     `;
 
-    const goUpload = () => { currentView = 'upload'; activeSubjectIndex = null; render(); };
-    const goSubjects = () => { currentView = 'subjects'; activeSubjectIndex = null; render(); };
+    const goUpload = () => { menuOpen = false; currentView = 'upload'; activeSubjectIndex = null; render(); };
+    const goSubjects = () => { menuOpen = false; currentView = 'subjects'; activeSubjectIndex = null; render(); };
 
     document.getElementById('sf-nav-upload').onclick = goUpload;
     document.getElementById('sf-hero-upload').onclick = goUpload;
     document.getElementById('sf-bottom-upload').onclick = goUpload;
 
-    const navSubs = document.getElementById('sf-nav-subjects');
-    if (navSubs) navSubs.onclick = goSubjects;
+    document.getElementById('sf-home-dots-btn').onclick = e => {
+      e.stopPropagation();
+      menuOpen = !menuOpen;
+      render();
+    };
+
+    if (menuOpen) {
+      const hmSubs = document.getElementById('sf-hm-subjects');
+      if (hmSubs) hmSubs.onclick = goSubjects;
+      const hmUp = document.getElementById('sf-hm-upload');
+      if (hmUp) hmUp.onclick = goUpload;
+      const hmD = document.getElementById('sf-hm-doubts');
+      if (hmD) hmD.onclick = () => { menuOpen = false; currentView = 'doubts'; render(); };
+      const hmB = document.getElementById('sf-hm-bookmarks');
+      if (hmB) hmB.onclick = () => { menuOpen = false; currentView = 'bookmarks'; render(); };
+      const hmImp = document.getElementById('sf-hm-import');
+      if (hmImp) {
+        hmImp.onchange = async e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            if (Array.isArray(parsed)) {
+              saveData(parsed);
+              menuOpen = false;
+              currentView = 'subjects';
+              selectedSemester = 'all';
+              render();
+            } else {
+              alert('Invalid JSON backup file.');
+            }
+          } catch {
+            alert('Invalid JSON backup file.');
+          }
+        };
+      }
+      const hmExp = document.getElementById('sf-hm-export');
+      if (hmExp) hmExp.onclick = () => {
+        menuOpen = false;
+        const blob = new Blob([JSON.stringify(loadData(), null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'syllabus-tracking-backup.json';
+        a.click();
+        render();
+      };
+      const hmClr = document.getElementById('sf-hm-clear');
+      if (hmClr) hmClr.onclick = () => {
+        menuOpen = false;
+        if (confirm('Saara uploaded syllabus aur progress clear karna hai?')) {
+          saveData([]);
+          activeSubjectIndex = null;
+          selectedSemester = 'all';
+        }
+        render();
+      };
+      setTimeout(() => {
+        const closeOutside = ev => {
+          if (!ev.target.closest || !ev.target.closest('.sf-menu-wrap')) {
+            menuOpen = false;
+            document.removeEventListener('click', closeOutside);
+            render();
+          }
+        };
+        document.addEventListener('click', closeOutside);
+      }, 0);
+    }
 
     const heroOpen = document.getElementById('sf-hero-open');
     if (heroOpen) heroOpen.onclick = goSubjects;
